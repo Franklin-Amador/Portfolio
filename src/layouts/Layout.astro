@@ -164,7 +164,16 @@ const socialImage = Astro.site ? new URL(image, Astro.site).href : image;
 		});
 
 		// Actualizar al cargar
-		const initialLang = document.documentElement.getAttribute("data-language") || "es";
-		updateAllTranslations(initialLang);
+		// Este script puede ejecutarse antes de que exista el body
+		function applyInitialTranslations() {
+		  const initialLang = document.documentElement.getAttribute("data-language") || "es";
+		  updateAllTranslations(initialLang);
+		}
+
+		if (document.readyState === "loading") {
+		  document.addEventListener("DOMContentLoaded", applyInitialTranslations);
+		} else {
+		  applyInitialTranslations();
+		}
 	</script>
 </html>

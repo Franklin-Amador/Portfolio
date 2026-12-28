@@ -5,10 +5,10 @@ import { getPortafolioData} from "../components/data/portfolioData.js"
 import Card from './card-portfolio/CardPortfolio.astro';
 import ProjectCarousel from './ProjectCarousel/ProjectCarousel';
 
-// Separar proyectos destacados (primeros 3 del CV) del resto.
+// Separar los proyectos marcados como destacados (`featured`) del resto.
 // El carrusel es React, así que las imágenes se resuelven aquí a strings (src/srcset).
 const featuredProjects = await Promise.all(
-	getPortafolioData.slice(0, 3).map(async (project) => {
+	getPortafolioData.filter((project) => project.featured).map(async (project) => {
 		const img = await getImage({
 			src: project.imgSrc,
 			widths: [480, 760, 1100],
@@ -17,7 +17,7 @@ const featuredProjects = await Promise.all(
 		return { ...project, imgSrc: img.src, imgSrcSet: img.srcSet.attribute };
 	})
 );
-const otherProjects = getPortafolioData.slice(3);
+const otherProjects = getPortafolioData.filter((project) => !project.featured);
 ---
 
 <section
@@ -80,24 +80,31 @@ const otherProjects = getPortafolioData.slice(3);
 
 	.portfolio__elements {
 		max-width: var(--max-width);
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-		justify-items: center;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
 		gap: 3rem;
 		width: 100%;
 	}
 
 	.portfolio__reveal {
-		width: 100%;
+		flex: 0 1 calc((100% - 6rem) / 3);
+		min-width: 300px;
+		max-width: 380px;
 		display: flex;
 		justify-content: center;
 	}
 
 	@media screen and (max-width: 700px) {
 		.portfolio__elements {
-			grid-template-columns: 1fr;
 			gap: 2rem;
 			padding: 0 1rem;
+		}
+
+		.portfolio__reveal {
+			flex-basis: 100%;
+			min-width: 0;
+			max-width: 100%;
 		}
 	}
 </style>

@@ -18,7 +18,7 @@
     "react-dom": "18.2.0",
     "tailwindcss": "3.4.3"
   },
-  "description": "Portfolio personal de Franklin Amador - Front-end Developer especializado en desarrollo web moderno",
+  "description": "Portfolio personal de Franklin Amador - Full Stack Developer con enfoque en Data Engineering, Machine Learning y DevOps",
   "main": "index.astro",
   "devDependencies": {},
   "repository": {

@@ -10,7 +10,7 @@ export const translations = {
         hero: {
             title: "Franklin Amador",
             subtitle1: "Full Stack Developer especializado en Data Engineering, Machine Learning y DevOps.",
-            subtitle2: "Construyo pipelines de datos robustos, modelos ML en producción y arquitecturas cloud escalables.",
+            subtitle2: "Construyo pipelines de datos, modelos ML en producción y herramientas propias, desde un motor SQL hasta apps de escritorio y móviles.",
             buttonProjects: "Ver Proyectos",
             buttonContact: "Contactar",
         },
@@ -21,7 +21,7 @@ export const translations = {
         },
         skills: {
             title: "Habilidades",
-            description: "Domino múltiples lenguajes incluyendo JavaScript, TypeScript, Python y Go. Especializado en desarrollo web moderno con React, Astro y Node.js, utilizando Tailwind, Sass y Bootstrap para diseño, combinado con bases de datos SQL y NoSQL.",
+            description: "Trabajo con Python, Go, Rust, TypeScript y Kotlin según lo que pida cada proyecto. En web uso React, Astro y Next.js; en datos y ML, FastAPI, scikit-learn y ONNX; y despliego con Docker, Terraform, Vercel y Cloudflare sobre bases SQL y NoSQL.",
         },
         portfolio: {
             title: "Proyectos",
@@ -65,7 +65,7 @@ export const translations = {
         hero: {
             title: "Franklin Amador",
             subtitle1: "Full Stack Developer specialized in Data Engineering, Machine Learning and DevOps.",
-            subtitle2: "I build robust data pipelines, production ML models and scalable cloud architectures.",
+            subtitle2: "I build data pipelines, production ML models and tools of my own, from a SQL engine to desktop and mobile apps.",
             buttonProjects: "View Projects",
             buttonContact: "Get in Touch",
         },
@@ -76,7 +76,7 @@ export const translations = {
         },
         skills: {
             title: "Skills",
-            description: "I master multiple languages including JavaScript, TypeScript, Python and Go. Specialized in modern web development with React, Astro and Node.js, using Tailwind, Sass and Bootstrap for design, combined with SQL and NoSQL databases.",
+            description: "I work with Python, Go, Rust, TypeScript and Kotlin, depending on what each project needs. For the web I use React, Astro and Next.js; for data and ML, FastAPI, scikit-learn and ONNX; and I deploy with Docker, Terraform, Vercel and Cloudflare on SQL and NoSQL databases.",
         },
         portfolio: {
             title: "Projects",

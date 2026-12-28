@@ -194,10 +194,12 @@ export default function ProjectCarousel({ projects }: ProjectCarouselProps) {
 											))}
 										</div>
 										<div className="carousel-card-buttons">
-											<a href={project.repoURL} target="_blank" rel="noopener noreferrer" className="carousel-btn-link" tabIndex={isActive ? 0 : -1}>
-												<iconify-icon icon="mdi:github" width="18" height="18" />
-												{t('buttons.repo')}
-											</a>
+											{project.repoURL && (
+												<a href={project.repoURL} target="_blank" rel="noopener noreferrer" className="carousel-btn-link" tabIndex={isActive ? 0 : -1}>
+													<iconify-icon icon="mdi:github" width="18" height="18" />
+													{t('buttons.repo')}
+												</a>
+											)}
 											{project.demoURL && (
 												<a href={project.demoURL} target="_blank" rel="noopener noreferrer" className="carousel-btn-link carousel-btn-demo" tabIndex={isActive ? 0 : -1}>
 													<iconify-icon icon="mdi:open-in-new" width="18" height="18" />

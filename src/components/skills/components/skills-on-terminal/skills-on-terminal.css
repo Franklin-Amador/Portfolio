@@ -31,6 +31,7 @@
 .terminal__skills__container > *:nth-child(17) { animation-delay: 5.32s; }
 .terminal__skills__container > *:nth-child(18) { animation-delay: 5.44s; }
 .terminal__skills__container > *:nth-child(19) { animation-delay: 5.56s; }
+.terminal__skills__container > *:nth-child(20) { animation-delay: 5.68s; }
 .terminal__skills {
 	padding: 2.2rem 0;
 }

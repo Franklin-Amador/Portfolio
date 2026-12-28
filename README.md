@@ -1,6 +1,6 @@
 # 🚀 Portfolio - Franklin Amador
 
-Portfolio personal desarrollado con Astro, React y Tailwind CSS. Sitio web moderno, optimizado y completamente responsivo para mostrar mis proyectos y habilidades como Front-end Developer.
+Portfolio personal desarrollado con Astro, React y Tailwind CSS. Sitio web moderno, optimizado y completamente responsivo para mostrar mis proyectos y habilidades como Full Stack Developer.
 
 ## ✨ Características
 
