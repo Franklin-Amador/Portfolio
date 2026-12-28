@@ -33,7 +33,7 @@ export const portafolioData = [
 		imgSrc: oqhnImg,
 		title: 'Calidad del Aire Honduras - MLOps',
 		titleEN: 'Honduras Air Quality - MLOps',
-		skills: ['Python', 'FastAPI', 'ONNX', 'Astro', 'React', 'Leaflet', 'Vercel'],
+		skills: ['Python', 'scikit-learn', 'FastAPI', 'ONNX', 'Astro', 'React', 'Leaflet', 'Vercel'],
 		descriptionES:
 			'Mapa en vivo de las estaciones de aire de Honduras con predicción de PM2.5 a 6 horas. Un modelo XGBoost en ONNX se reentrena cada semana en GitHub Actions, con smoke test y rollback automático.',
 		descriptionEN:
@@ -66,7 +66,7 @@ export const portafolioData = [
 			'Motor de base de datos propio, compatible con el protocolo de PostgreSQL: se conecta desde psql o DBeaver. Soporta joins, funciones de ventana, triggers e índices, e incluye un estudio web con editor y diagrama de tablas.',
 		descriptionEN:
 			'A database engine built from scratch that speaks the PostgreSQL wire protocol, so psql and DBeaver can connect to it. Supports joins, window functions, triggers and indexes, and ships with a web studio with an editor and table diagram.',
-		demoURL: '',
+		demoURL: 'https://db-focus-1.onrender.com',
 		repoURL: 'https://github.com/Franklin-Amador/DB_Focus',
 		averageBrightness: 0.12,
 		featured: true,
