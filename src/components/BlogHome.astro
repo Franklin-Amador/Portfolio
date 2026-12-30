@@ -39,7 +39,7 @@ const posts = (await getCollection('blog')).sort(
   .hobbies {
     width: 100%;
     max-width: var(--max-width);
-    margin: var(--section-py) auto;
+    margin: calc(var(--section-py) / 2) auto;
       padding: 3rem 2.5rem;
     display: flex;
     flex-direction: column;
@@ -66,18 +66,41 @@ const posts = (await getCollection('blog')).sort(
     margin: 0;
   }
 
+  /* 6 columnas y cada tarjeta ocupa 2: 3 arriba y 2 centradas debajo */
   .hobbies__grid {
     width: 100%;
     display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 2.6rem;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 2.6rem;
     justify-items: center;
   }
 
   .hobbies__reveal {
+    grid-column: span 2;
     width: 100%;
     display: flex;
     justify-content: center;
+    min-width: 0;
+  }
+
+  .hobbies__reveal:nth-child(3n + 1):nth-last-child(2) {
+    grid-column: 2 / span 2;
+  }
+
+  .hobbies__reveal:nth-child(3n + 1):last-child {
+    grid-column: 3 / span 2;
+  }
+
+  @media screen and (max-width: 999px) {
+    .hobbies__reveal,
+    .hobbies__reveal:nth-child(3n + 1):nth-last-child(2),
+    .hobbies__reveal:nth-child(3n + 1):last-child {
+      grid-column: span 3;
+    }
+
+    .hobbies__reveal:nth-child(odd):last-child {
+      grid-column: 2 / span 4;
+    }
   }
 
   .hobbies__cta {
@@ -92,9 +115,27 @@ const posts = (await getCollection('blog')).sort(
       gap: 2.5rem;
     }
 
+    /* Fila deslizable que deja asomar la siguiente tarjeta */
     .hobbies__grid {
-      grid-template-columns: 1fr;
-        gap: 2.2rem;
+      display: flex;
+      gap: 1.6rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      overscroll-behavior-x: contain;
+      padding: 0.6rem 0.4rem 1.2rem;
+      scroll-padding-inline: 0.4rem;
+    }
+
+    .hobbies__reveal,
+    .hobbies__reveal:nth-child(odd):last-child {
+      flex: 0 0 82%;
+      scroll-snap-align: start;
+    }
+
+    /* La entrada animada dejaría invisible la tarjeta que asoma */
+    :global(.js) .hobbies__reveal[data-reveal] {
+      opacity: 1;
+      transform: none;
     }
   }
 </style>

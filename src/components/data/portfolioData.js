@@ -5,9 +5,9 @@ import ajedrezImg from '../../assets/img/ajedrez.webp';
 import cocuyoImg from '../../assets/img/cocuyo.webp';
 import goMusicImg from '../../assets/img/go-music.webp';
 import pixelPlusImg from '../../assets/img/pixel-plus.webp';
-import rustApiImg from '../../assets/img/rust-api.png';
-import luminaImg from '../../assets/img/lumina.jpg';
-import erpImg from '../../assets/img/ERP.jpeg';
+import rustApiImg from '../../assets/img/rust-api.webp';
+import luminaImg from '../../assets/img/lumina.webp';
+import erpImg from '../../assets/img/erp.webp';
 
 /**
  * @SofiDev Esto es JSDOC, si consideras que puede ser complicado solo borralo, es un comentario, no afectará en nada
@@ -20,7 +20,6 @@ import erpImg from '../../assets/img/ERP.jpeg';
  * @property {string} descriptionEN La descripcion de la tarjeta en inglés
  * @property {string} demoURL Url de una pagina de demostración
  * @property {string} repoURL Url del repositorio, ej: https://github.com/usuario/repo ('' si no hay)
- * @property {number} averageBrightness Cuanto brillo tendrá el color de fondo de la tarjeta, ej: 0.1
  * @property {boolean} [featured] Si es true se muestra en el carrusel de destacados
  */
 
@@ -40,7 +39,6 @@ export const portafolioData = [
 			'Live map of air stations across Honduras with a 6-hour PM2.5 forecast. An XGBoost model exported to ONNX is retrained weekly on GitHub Actions, with a smoke test and automatic rollback.',
 		demoURL: 'https://oqhn-frontend.vercel.app',
 		repoURL: 'https://github.com/Franklin-Amador/oqhn-notebook',
-		averageBrightness: 0.12,
 		featured: true,
 	},
 	{
@@ -54,7 +52,6 @@ export const portafolioData = [
 			'Interactive story about poverty in Honduras using national household surveys from 2007 to 2025. An ETL unifies datasets across years and a clustering model rates living conditions by department.',
 		demoURL: 'https://frontend-ephpm-2025.vercel.app/',
 		repoURL: 'https://github.com/Franklin-Amador/BASE-EPHPM-JULIO-2025',
-		averageBrightness: 0.12,
 		featured: true,
 	},
 	{
@@ -68,7 +65,6 @@ export const portafolioData = [
 			'A database engine built from scratch that speaks the PostgreSQL wire protocol, so psql and DBeaver can connect to it. Supports joins, window functions, triggers and indexes, and ships with a web studio with an editor and table diagram.',
 		demoURL: 'https://db-focus-1.onrender.com',
 		repoURL: 'https://github.com/Franklin-Amador/DB_Focus',
-		averageBrightness: 0.12,
 		featured: true,
 	},
 	{
@@ -82,7 +78,6 @@ export const portafolioData = [
 			'Installable chess app that works offline. Its Stockfish-based AI learns where you tend to slip and steers towards those positions. Includes online games, daily puzzles and trainers built from your own games.',
 		demoURL: 'https://ajedrez-adaptativo.joelamador55.workers.dev',
 		repoURL: 'https://github.com/Franklin-Amador/ajedrez-adaptativo',
-		averageBrightness: 0.12,
 		featured: true,
 	},
 	{
@@ -96,7 +91,6 @@ export const portafolioData = [
 			'Native replacement for the taskbar, Start menu and quick settings, written in Rust. A modified version of the open source project Smooth, with its own design and system indicators. Early stage.',
 		demoURL: '',
 		repoURL: 'https://github.com/Franklin-Amador/CocuyoShell',
-		averageBrightness: 0.12,
 		featured: true,
 	},
 	{
@@ -110,7 +104,6 @@ export const portafolioData = [
 			'High-resolution audio player for Windows supporting DSD, FLAC, WAV and MP3. Bit-perfect exclusive WASAPI output and custom filters for DSD conversion.',
 		demoURL: '',
 		repoURL: 'https://github.com/Franklin-Amador/Go-Music',
-		averageBrightness: 0.12,
 	},
 	{
 		imgSrc: pixelPlusImg,
@@ -122,7 +115,6 @@ export const portafolioData = [
 			'Rootless Android app that adds independent per-app volume, a custom volume panel and shortcuts to capture and lock. It never asks for Internet permission.',
 		demoURL: '',
 		repoURL: 'https://github.com/Franklin-Amador/pixel-plus',
-		averageBrightness: 0.12,
 	},
 	{
 		imgSrc: rustApiImg,
@@ -144,7 +136,6 @@ export const portafolioData = [
 			'REST API with professional architecture: multi-stage containerization, Docker Compose orchestration, PostgreSQL migrations. Project used in Compdes Guatemala 2025 research.',
 		demoURL: '',
 		repoURL: 'https://github.com/Franklin-Amador/seminario-backend-rust',
-		averageBrightness: 0.15,
 	},
 	{
 		imgSrc: luminaImg,
@@ -166,7 +157,6 @@ export const portafolioData = [
 			'Online course platform with solid architecture in Azure. Implements Infrastructure as Code with Terraform, Azure Database and Blob Storage for multimedia content.',
 		demoURL: '',
 		repoURL: 'https://github.com/Franklin-Amador/Backend-lumina-api',
-		averageBrightness: 0.2,
 	},
 	{
 		imgSrc: erpImg,
@@ -179,7 +169,6 @@ export const portafolioData = [
 		demoURL: '',
 		// Sin enlace: el repositorio original (esau-bg/ERP_Mercadito) devuelve 404
 		repoURL: '',
-		averageBrightness: 0.1,
 	},
 ];
 

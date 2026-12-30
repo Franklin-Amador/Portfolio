@@ -182,6 +182,8 @@ html {
 	font-family: var(--font-montserrat) !important;
 	font-size: 62.5%;
 	scroll-behavior: smooth;
+	/* Las anclas del menú paran debajo de la cabecera fija */
+	scroll-padding-top: 9rem;
 	overflow-x: clip;
 	scrollbar-color: var(--primary-40) var(--primary-0);
 }

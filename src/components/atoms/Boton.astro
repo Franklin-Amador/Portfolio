@@ -30,6 +30,11 @@ const { href, texto, bottonI18n, variant = 'primary' } = Astro.props;
 		box-shadow: 0 4px 14px color-mix(in srgb, var(--primary-60) 30%, transparent);
 	}
 
+	/* En claro esos tonos son pálidos: se usan los oscuros para que el blanco cumpla AA */
+	:global([data-theme='light']) .button--primary {
+		background-image: linear-gradient(120deg, var(--primary-70), var(--secondary-70), var(--primary-70));
+	}
+
 	.button--primary:hover {
 		transform: translateY(-2px);
 		background-position: 100% 50%;

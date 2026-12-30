@@ -1,9 +1,10 @@
 ---
 import terminal from './terminal.module.css';
 const { nombre } = Astro.props;
+const command = 'install skills';
 ---
 
-<div class={terminal.terminal}>
+<div class={terminal.terminal} data-terminal>
 	<div class={terminal.header}>
 		<div class={terminal.close}>✕</div>
 		<div class={terminal.minimize}>—</div>
@@ -14,20 +15,47 @@ const { nombre } = Astro.props;
 			<span class={terminal.user__name}>{nombre}@root: </span>
 			<span class={terminal.separator}>~</span>$
 			<span class={terminal.command}>
-				<span class={terminal.command__text}>install skills</span>
-				<span class={terminal.cursor}>▋</span>
+				<span class={terminal.command__text} aria-label={command}>
+					{Array.from(command, (char, i) => (
+						<span class={terminal.char} style={`--i: ${i}`} aria-hidden="true">{char}</span>
+					))}
+				</span>
+				<span class={terminal.cursor} aria-hidden="true">▋</span>
 			</span>
 		</div>
-		<div class={terminal.install__line}>
-			<span class={terminal.spinner} aria-hidden="true"></span>
-			<span class={terminal.install__text}>Installing skills...</span>
-		</div>
-		<div class={terminal.done__line}>
-			<span class={terminal.done__icon} aria-hidden="true">✓</span>
-			<span class={terminal.done__text}>Skills installed.</span>
+		<div class={terminal.status}>
+			<div class={terminal.install__line} aria-hidden="true">
+				<span class={terminal.spinner}></span>
+				<span class={terminal.install__text}>Installing skills...</span>
+			</div>
+			<div class={terminal.done__line}>
+				<span class={terminal.done__icon} aria-hidden="true">✓</span>
+				<span class={terminal.done__text}>Skills installed.</span>
+			</div>
 		</div>
 		<div class={terminal.output}>
 			<slot />
 		</div>
 	</div>
 </div>
+
+<script is:inline>
+	// La "instalación" empieza cuando la terminal entra en pantalla
+	(function () {
+		const terminals = document.querySelectorAll('[data-terminal]');
+		const run = (el) => el.setAttribute('data-run', '');
+		if (!('IntersectionObserver' in window)) return terminals.forEach(run);
+
+		const observer = new IntersectionObserver(
+			(entries) => {
+				entries.forEach((entry) => {
+					if (!entry.isIntersecting) return;
+					run(entry.target);
+					observer.unobserve(entry.target);
+				});
+			},
+			{ threshold: 0.15 }
+		);
+		terminals.forEach((el) => observer.observe(el));
+	})();
+</script>

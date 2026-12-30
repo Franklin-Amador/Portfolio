@@ -1,9 +1,9 @@
 #skills {
 	display: flex;
 	max-width: calc(var(--max-width) + 2.2rem);
-	padding: 1.1rem var(--section-px);
+	padding: calc(var(--section-py) / 2) var(--section-px);
 	gap: var(--content-gap);
-	margin: var(--section-py) auto;
+	margin: 0 auto;
 }
 
 #skills .terminal-wrap {
@@ -13,7 +13,7 @@
 }
 
 #skills .text-content {
-	max-width: 40%;
+	max-width: 34%;
 	flex: 1;
 	display: flex;
 	flex-direction: column;
@@ -21,16 +21,10 @@
 	gap: 1.1rem;
 }
 
-/* Con JS los SVG no se piden hasta acercarse; oculto para no ver un cuadrado sólido */
-.js #skills:not([data-icons-ready]) [data-skill-icon] {
-	visibility: hidden;
-	-webkit-mask-image: none;
-	mask-image: none;
-}
-
 @media screen and (max-width: 768px) {
 	#skills {
 		flex-direction: column-reverse;
+		gap: 2rem;
 	}
 	#skills .text-content {
 		max-width: 100%;

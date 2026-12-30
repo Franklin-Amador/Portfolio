@@ -1,7 +1,7 @@
 ---
-title: "Puzzles y Logica"
+title: "Puzzles y Lógica"
 titleEN: "Puzzles and Logic"
-description: "Retos de logica y puzzles que entrenan el pensamiento."
+description: "Retos de lógica y puzzles que entrenan el pensamiento."
 descriptionEN: "Logic challenges and puzzles that train thinking."
 pubDate: 'Dec 12 24'
 heroImage: "../../assets/img/Cubo.jpeg"

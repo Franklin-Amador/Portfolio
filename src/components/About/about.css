@@ -4,50 +4,132 @@
 	width: 100%;
 }
 
-/* Sin padding inferior: la sección siguiente ya trae su margen */
 .about__container {
 	width: 100%;
 	max-width: var(--max-width);
-	padding: var(--section-py) var(--section-px) 0;
+	padding: calc(var(--section-py) / 2) var(--section-px);
 }
 
-/* Dos columnas de igual altura */
-.about__columns {
+/* Texto ancho y ficha al lado, a la misma altura */
+.about__grid {
 	display: grid;
-	grid-template-columns: 1fr 1fr;
+	grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
 	gap: var(--content-gap);
 }
 
-.about__text {
-	font-size: 1.6rem;
+.about__story,
+.about__card {
 	background: color-mix(in srgb, var(--primary-0) 95%, transparent);
-	padding: 2rem;
+	border: 1px solid color-mix(in srgb, var(--primary-60) 30%, transparent);
 	border-radius: 16px;
-	box-shadow: inset 0 0 30px color-mix(in srgb, var(--primary-100) 5%, transparent);
-	line-height: 1.6;
+	padding: 2.4rem;
 }
 
-/* Mobile */
-@media screen and (max-width: 768px) {
-	/* El margen superior deja el título libre de la cabecera al usar el menú */
-	.about__container {
-		padding-top: 9rem;
-	}
+.about__story {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 1.6rem;
+}
 
-	.about__columns {
-		grid-template-columns: 1fr;
+.about__story p {
+	font-size: 1.6rem;
+	line-height: 1.65;
+}
+
+.about__card {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 1.6rem;
+	margin: 0;
+}
+
+/* Fila: icono + etiqueta + valor */
+.about__fact {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	column-gap: 1.4rem;
+	align-items: start;
+}
+
+.about__fact .about__icon {
+	grid-row: span 2;
+	color: var(--secondary-60);
+	margin-top: 0.3rem;
+}
+
+.about__fact dt {
+	font-size: 1.2rem;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--primary-80);
+}
+
+.about__fact dd {
+	margin: 0.2rem 0 0;
+	font-size: 1.45rem;
+	line-height: 1.45;
+	color: var(--primary-100);
+}
+
+@media screen and (max-width: 900px) {
+	.about__grid {
+		grid-template-columns: minmax(0, 1fr);
 		gap: 2rem;
 	}
 }
 
-/* Small mobile */
 @media screen and (max-width: 400px) {
 	.about__container {
 		padding-inline: 1.5rem;
 	}
 
-	.about__text {
-		font-size: 1.4rem;
-		padding: 1.5rem;
+	.about__story,
+	.about__card {
+		padding: 1.6rem;
 	}
+
+	.about__story p {
+		font-size: 1.4rem;
+	}
+}
+
+.about__facts {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	justify-content: space-between;
+	gap: 1.6rem;
+	margin: 0;
+}
+
+.about__cv {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.8rem;
+	min-height: 4.4rem;
+	padding: 0.8rem 1.6rem;
+	border: 1px solid color-mix(in srgb, var(--primary-60) 60%, transparent);
+	border-radius: 10px;
+	font-size: 1.4rem;
+	font-weight: 600;
+	color: var(--primary-100);
+	transition: background-color var(--dur-fast) ease;
+}
+
+.about__cv:hover,
+.about__cv:focus-visible {
+	background-color: color-mix(in srgb, var(--primary-60) 25%, transparent);
+}
+
+.about__cv--en,
+[data-language='en'] .about__cv--es {
+	display: none;
+}
+
+[data-language='en'] .about__cv--en {
+	display: inline-flex;
 }

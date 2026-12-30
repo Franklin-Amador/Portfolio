@@ -1,7 +1,7 @@
 ---
 title: "Origami"
 titleEN: "Origami"
-description: "Arte Japones"
+description: "Arte japonés"
 descriptionEN: "Japanese Art"
 pubDate: 'Apr 30 24'
 heroImage: "../../assets/img/Rosa.jpeg"

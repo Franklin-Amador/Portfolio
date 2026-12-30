@@ -7,6 +7,8 @@ import type { IconData } from '../../utils/icons';
 interface Project {
 	imgSrc: string;
 	imgSrcSet?: string;
+	imgWidth: number;
+	imgHeight: number;
 	title: string;
 	titleEN?: string;
 	skills: IconData[];
@@ -22,6 +24,9 @@ interface ProjectCarouselProps {
 }
 
 const AUTOPLAY_MS = 5000;
+// Píxeles a partir de los cuales el gesto es un arrastre y no un clic
+const DRAG_START = 8;
+const SWIPE_DISTANCE = 50;
 
 function Icon({ data, size }: { data: IconData; size: number }) {
 	return (
@@ -33,6 +38,14 @@ function Icon({ data, size }: { data: IconData; size: number }) {
 	);
 }
 
+function Arrow({ d }: { d: string }) {
+	return (
+		<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+			<path d={d} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+		</svg>
+	);
+}
+
 const prefersReducedMotion = () =>
 	typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -41,6 +54,7 @@ export default function ProjectCarousel({ projects, icons }: ProjectCarouselProp
 	const [isAutoPlaying, setIsAutoPlaying] = useState(() => !prefersReducedMotion());
 	const [language, setLanguage] = useState<'es' | 'en'>('es');
 	const isHoveredRef = useRef(false);
+	const isFocusedRef = useRef(false);
 
 	const [inView, setInView] = useState(false);
 	const [pageVisible, setPageVisible] = useState(true);
@@ -49,8 +63,12 @@ export default function ProjectCarousel({ projects, icons }: ProjectCarouselProp
 
 	// Refs para manipulación imperativa (sin re-renders)
 	const containerRef = useRef<HTMLDivElement | null>(null);
-	const activeCardRef = useRef<HTMLDivElement | null>(null);
+	const trackRef = useRef<HTMLDivElement | null>(null);
+	const wrapperRef = useRef<HTMLDivElement | null>(null);
 	const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const dragRef = useRef<{ id: number; x: number; y: number; dragging: boolean } | null>(null);
+	// Tras arrastrar, el clic que dispara el navegador se descarta
+	const draggedRef = useRef(false);
 
 	// Language detection
 	useEffect(() => {
@@ -77,53 +95,29 @@ export default function ProjectCarousel({ projects, icons }: ProjectCarouselProp
 		};
 	}, []);
 
-	// Tilt 3D — listener imperativo sobre el card activo, cero re-renders
-	useEffect(() => {
-		const card = activeCardRef.current;
-		if (!card) return;
-		if (prefersReducedMotion() || window.matchMedia('(pointer: coarse)').matches) return;
-
-		const onMove = (e: MouseEvent) => {
-			const rect = card.getBoundingClientRect();
-			const x = ((e.clientX - rect.left - rect.width / 2) / (rect.width / 2)) * 9;
-			const y = ((e.clientY - rect.top - rect.height / 2) / (rect.height / 2)) * -7;
-			card.style.transform = `perspective(1200px) rotateX(${y}deg) rotateY(${x}deg)`;
-			card.style.transition = 'transform 0.1s ease-out';
-		};
-
-		const onLeave = () => {
-			card.style.transform = 'perspective(1200px) rotateX(0deg) rotateY(0deg)';
-			card.style.transition = 'transform 0.45s ease-out';
-		};
-
-		card.addEventListener('mousemove', onMove);
-		card.addEventListener('mouseleave', onLeave);
-		return () => {
-			card.removeEventListener('mousemove', onMove);
-			card.removeEventListener('mouseleave', onLeave);
-		};
-	}, [currentIndex]);
-
 	const pauseAndScheduleResume = () => {
 		setIsAutoPlaying(false);
 		if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
 		resumeTimerRef.current = setTimeout(() => {
-			if (!prefersReducedMotion() && !isHoveredRef.current) setIsAutoPlaying(true);
+			if (!prefersReducedMotion() && !isHoveredRef.current && !isFocusedRef.current) setIsAutoPlaying(true);
 		}, 8000);
 	};
 
-	const goToSlide = (i: number) => { setCurrentIndex(i); pauseAndScheduleResume(); };
-	const nextSlide = () => { setCurrentIndex((p) => (p + 1) % projects.length); pauseAndScheduleResume(); };
-	const prevSlide = () => { setCurrentIndex((p) => (p - 1 + projects.length) % projects.length); pauseAndScheduleResume(); };
-
-	const pauseOnInteract = () => {
-		isHoveredRef.current = true;
-		setIsAutoPlaying(false);
+	const show = (i: number) => {
+		// Un enlace del slide que se oculta perdería el foco (inert): pasa al carrusel
+		const focused = document.activeElement;
+		if (focused?.closest('.carousel-slide') && containerRef.current?.contains(focused)) {
+			wrapperRef.current?.focus({ preventScroll: true });
+		}
+		setCurrentIndex((i + projects.length) % projects.length);
 	};
+	const goToSlide = (i: number) => { show(i); pauseAndScheduleResume(); };
+	const nextSlide = () => goToSlide(currentIndex + 1);
+	const prevSlide = () => goToSlide(currentIndex - 1);
 
-	const resumeAfterInteract = () => {
-		isHoveredRef.current = false;
-		if (!prefersReducedMotion()) setIsAutoPlaying(true);
+	// Se reanuda solo cuando no quedan ni ratón encima ni foco de teclado
+	const resumeIfIdle = () => {
+		if (!isHoveredRef.current && !isFocusedRef.current && !prefersReducedMotion()) setIsAutoPlaying(true);
 	};
 
 	const onKeyDown = (e: React.KeyboardEvent) => {
@@ -131,66 +125,143 @@ export default function ProjectCarousel({ projects, icons }: ProjectCarouselProp
 		if (e.key === 'ArrowRight') { e.preventDefault(); nextSlide(); }
 	};
 
+	// ── Arrastre con dedo o ratón ── (touch-action: pan-y deja el scroll vertical al navegador)
+	const setDragOffset = (px: number) => {
+		const track = trackRef.current;
+		if (!track) return;
+		track.style.transition = px ? 'none' : '';
+		track.style.transform = px ? `translateX(${px}px)` : '';
+	};
+
+	const onPointerDown = (e: React.PointerEvent) => {
+		draggedRef.current = false;
+		if (e.button !== 0) return;
+		dragRef.current = { id: e.pointerId, x: e.clientX, y: e.clientY, dragging: false };
+	};
+
+	const onPointerMove = (e: React.PointerEvent) => {
+		const drag = dragRef.current;
+		if (!drag || drag.id !== e.pointerId) return;
+		const dx = e.clientX - drag.x;
+		if (!drag.dragging) {
+			if (Math.abs(dx) < DRAG_START || Math.abs(dx) < Math.abs(e.clientY - drag.y)) return;
+			drag.dragging = true;
+			draggedRef.current = true;
+			e.currentTarget.setPointerCapture(e.pointerId);
+			setIsAutoPlaying(false);
+		}
+		setDragOffset(dx * 0.6);
+	};
+
+	const endDrag = (e: React.PointerEvent, cancelled = false) => {
+		const drag = dragRef.current;
+		if (!drag || drag.id !== e.pointerId) return;
+		dragRef.current = null;
+		if (!drag.dragging) return;
+		setDragOffset(0);
+		const dx = e.clientX - drag.x;
+		if (!cancelled && Math.abs(dx) > SWIPE_DISTANCE) {
+			if (dx < 0) nextSlide();
+			else prevSlide();
+		} else {
+			pauseAndScheduleResume();
+		}
+	};
+
+	const onClickCapture = (e: React.MouseEvent) => {
+		if (!draggedRef.current) return;
+		draggedRef.current = false;
+		e.preventDefault();
+		e.stopPropagation();
+	};
+
 	const t = (key: string) => getTranslation(key, language);
 
 	return (
-		<div className="carousel-container" ref={containerRef}>
+		<div
+			className="carousel-container"
+			ref={containerRef}
+			onKeyDown={onKeyDown}
+			// En táctil no hay "salir con el ratón": solo el ratón pausa al pasar
+			onPointerEnter={(e) => {
+				if (e.pointerType !== 'mouse') return;
+				isHoveredRef.current = true;
+				setIsAutoPlaying(false);
+			}}
+			onPointerLeave={(e) => {
+				if (e.pointerType !== 'mouse') return;
+				isHoveredRef.current = false;
+				resumeIfIdle();
+			}}
+			onFocusCapture={(e) => {
+				if (!e.target.matches(':focus-visible')) return;
+				isFocusedRef.current = true;
+				setIsAutoPlaying(false);
+			}}
+			onBlurCapture={(e) => {
+				if (!isFocusedRef.current || e.currentTarget.contains(e.relatedTarget)) return;
+				isFocusedRef.current = false;
+				resumeIfIdle();
+			}}
+		>
 			<div className="carousel-featured-label">
 				<span>{t('portfolio.featured')}</span>
 			</div>
 
 			<div
+				ref={wrapperRef}
 				className="carousel-wrapper"
 				role="region"
 				aria-roledescription="carousel"
 				aria-label={t('portfolio.featured')}
 				tabIndex={0}
-				onKeyDown={onKeyDown}
-				onMouseEnter={pauseOnInteract}
-				onMouseLeave={resumeAfterInteract}
-				onFocusCapture={pauseOnInteract}
-				onBlurCapture={resumeAfterInteract}
+				onPointerDown={onPointerDown}
+				onPointerMove={onPointerMove}
+				onPointerUp={(e) => endDrag(e)}
+				onPointerCancel={(e) => endDrag(e, true)}
+				onClickCapture={onClickCapture}
+				onDragStart={(e) => e.preventDefault()}
 			>
-				<button className="carousel-btn carousel-btn-prev" onClick={prevSlide} aria-label={t('buttons.prevProject')}>
-					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-						<path d="M15 18l-6-6 6-6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-					</svg>
-				</button>
-
-				<div className="carousel-track">
+				{/* Todos los slides ocupan la misma celda: la altura es la del más alto */}
+				<div className="carousel-track" ref={trackRef}>
 					{projects.map((project, index) => {
 						const offset = index - currentIndex;
 						const isActive = offset === 0;
+						const isNear = Math.abs(offset) <= 1 || Math.abs(offset) === projects.length - 1;
 						const description = language === 'es' ? project.descriptionES : project.descriptionEN;
 						const title = language === 'es' ? project.title : (project.titleEN || project.title);
 
 						return (
-							// Wrapper: sólo posicionamiento — React lo controla
 							<div
 								key={index}
-								className="carousel-slide"
+								className={`carousel-slide${isActive ? ' active' : ''}`}
+								role="group"
+								aria-roledescription="slide"
+								aria-label={title}
 								aria-hidden={!isActive}
-								style={{
-									transform: `translateX(${offset * 110}%) scale(${isActive ? 1 : 0.82})`,
-									opacity: Math.abs(offset) > 1 ? 0 : isActive ? 1 : 0.45,
-									zIndex: isActive ? 10 : Math.abs(offset) > 1 ? 0 : 5,
-									pointerEvents: isActive ? 'auto' : 'none',
-									transition: 'transform 0.6s cubic-bezier(0.4,0,0.2,1), opacity 0.6s ease',
-								}}
+								// Los slides ocultos no reciben foco ni se leen (React 18 no tipa inert)
+								{...((isActive ? {} : { inert: '' }) as object)}
+								style={{ transform: `translateX(${offset * 105}%)` }}
 							>
-								{/* Card interior: border-radius + tilt imperativo */}
-								<div
-									className={`carousel-card${isActive ? ' active' : ''}`}
-									ref={isActive ? activeCardRef : null}
-								>
-									<div className="carousel-card-image">
-										<img
-											src={project.imgSrc}
-											srcSet={project.imgSrcSet}
-											sizes="(max-width: 768px) 100vw, 60vw"
-											alt={title}
-											loading="lazy"
-										/>
+								<div className="carousel-card">
+									<div className="carousel-card-media">
+										{/* Marco de ventana con las proporciones reales de la captura */}
+										<div className="carousel-window">
+											<div className="carousel-window-bar" aria-hidden="true">
+												<span /><span /><span />
+											</div>
+											<img
+												src={project.imgSrc}
+												srcSet={project.imgSrcSet}
+												sizes="(max-width: 860px) 92vw, 580px"
+												width={project.imgWidth}
+												height={project.imgHeight}
+												alt={title}
+												draggable={false}
+												loading={inView && isNear ? 'eager' : 'lazy'}
+												decoding="async"
+											/>
+										</div>
 									</div>
 
 									<div className="carousel-card-content">
@@ -198,18 +269,18 @@ export default function ProjectCarousel({ projects, icons }: ProjectCarouselProp
 										<p className="carousel-card-description">{description}</p>
 										<div className="carousel-card-skills">
 											{project.skills.map((skill, i) => (
-												<Icon key={i} data={skill} size={30} />
+												<Icon key={i} data={skill} size={28} />
 											))}
 										</div>
 										<div className="carousel-card-buttons">
 											{project.repoURL && (
-												<a href={project.repoURL} target="_blank" rel="noopener noreferrer" className="carousel-btn-link" tabIndex={isActive ? 0 : -1}>
+												<a href={project.repoURL} target="_blank" rel="noopener noreferrer" className="carousel-btn-link">
 													<Icon data={icons.repo} size={18} />
 													{t('buttons.repo')}
 												</a>
 											)}
 											{project.demoURL && (
-												<a href={project.demoURL} target="_blank" rel="noopener noreferrer" className="carousel-btn-link carousel-btn-demo" tabIndex={isActive ? 0 : -1}>
+												<a href={project.demoURL} target="_blank" rel="noopener noreferrer" className="carousel-btn-link carousel-btn-demo">
 													<Icon data={icons.demo} size={18} />
 													{t('buttons.viewDemo')}
 												</a>
@@ -221,12 +292,6 @@ export default function ProjectCarousel({ projects, icons }: ProjectCarouselProp
 						);
 					})}
 				</div>
-
-				<button className="carousel-btn carousel-btn-next" onClick={nextSlide} aria-label={t('buttons.nextProject')}>
-					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-						<path d="M9 18l6-6-6-6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-					</svg>
-				</button>
 			</div>
 
 			{/* La animación CSS marca el ritmo del autoplay: al terminar, avanza */}
@@ -239,12 +304,33 @@ export default function ProjectCarousel({ projects, icons }: ProjectCarouselProp
 						key={`${currentIndex}-${isRunning}`}
 						className={`carousel-progress-fill${isRunning ? ' running' : ''}`}
 						style={{ animationDuration: `${AUTOPLAY_MS}ms` }}
-						onAnimationEnd={() => setCurrentIndex((p) => (p + 1) % projects.length)}
+						onAnimationEnd={() => show(currentIndex + 1)}
 					/>
 				</div>
 				<span className="carousel-slide-counter">
 					{String(projects.length).padStart(2, '0')}
 				</span>
+			</div>
+
+			<div className="carousel-controls">
+				<button type="button" className="carousel-btn" onClick={prevSlide} aria-label={t('buttons.prevProject')}>
+					<Arrow d="M15 18l-6-6 6-6" />
+				</button>
+				<div className="carousel-dots">
+					{projects.map((project, index) => (
+						<button
+							key={index}
+							type="button"
+							className={`carousel-dot${index === currentIndex ? ' active' : ''}`}
+							onClick={() => goToSlide(index)}
+							aria-label={`${t('buttons.goToProject')} ${index + 1}: ${language === 'es' ? project.title : (project.titleEN || project.title)}`}
+							aria-current={index === currentIndex ? 'true' : undefined}
+						/>
+					))}
+				</div>
+				<button type="button" className="carousel-btn" onClick={nextSlide} aria-label={t('buttons.nextProject')}>
+					<Arrow d="M9 18l6-6-6-6" />
+				</button>
 			</div>
 		</div>
 	);

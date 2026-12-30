@@ -1,24 +1,51 @@
 ---
-import SocialIcons from '../SocialIcons.astro';
 import Title from '../atoms/Title.astro';
+import Icon from '../atoms/Icon.astro';
 import "./about.css"
 
-
+// Ficha: solo datos que el sitio ya muestra
+const facts = [
+	{ key: 'studies', icon: 'mdi:school-outline', label: 'Formación', value: 'Ingeniería en Sistemas, UNAH' },
+	{ key: 'focus', icon: 'mdi:target', label: 'Especialidad', value: 'Data Engineering, Machine Learning y DevOps' },
+	{ key: 'languages', icon: 'mdi:code-tags', label: 'Lenguajes', value: 'Python, Go, Rust, TypeScript y Kotlin' },
+	{ key: 'current', icon: 'mdi:briefcase-outline', label: 'Actualmente', value: 'Oficial QA en el sector bancario' },
+];
 ---
 
 <section id="about" class="about">
 	<div class="about__container">
-		<div class="about__content" data-reveal="right">
+		<div class="about__content" data-reveal>
 			<Title margin="1rem" contenido="Sobre mí" i18nKey="about.title" align="left" />
-			<div class="about__columns">
-				<p class="about__text" data-i18n="about.description1">
-					¡Hola! Soy Franklin, Full Stack Developer con enfoque en Data Engineering, Machine Learning y DevOps. Actualmente estudio Ingeniería en Sistemas, combinando teoría académica con práctica profesional en proyectos reales.
-				</p>
-				<p class="about__text" data-i18n="about.description2">
-					Me apasiona construir sistemas que extraen valor de los datos: desde pipelines ETL hasta modelos ML en producción, pasando por infraestructura cloud automatizada. Trabajo con Python, FastAPI, Docker, Kubernetes y herramientas de observabilidad como Prometheus y Grafana. Cuando no estoy programando, disfruto de la música, la naturaleza, el origami, resolver puzzles, los cubos de Rubik y los videojuegos.
-				</p>
+			<div class="about__grid">
+				<div class="about__story">
+					<p data-i18n="about.description1">
+						¡Hola! Soy Franklin, Ingeniero en Sistemas graduado de la Universidad Nacional Autónoma de Honduras y Full Stack Developer con enfoque en Data Engineering, Machine Learning y DevOps. Actualmente trabajo como Oficial QA en el sector bancario y tengo experiencia en gobernanza de TI, análisis de datos y desarrollo backend.
+					</p>
+					<p data-i18n="about.description2">
+						Me apasiona construir sistemas que extraen valor de los datos: desde pipelines ETL hasta modelos ML en producción, pasando por infraestructura cloud automatizada. También desarrollo herramientas propias, como un motor SQL en Go o una app de ajedrez con IA. Trabajo con Python, FastAPI, Docker, Kubernetes y herramientas de observabilidad como Prometheus y Grafana. Cuando no estoy programando, disfruto de la música, la naturaleza, el origami, resolver puzzles, los cubos de Rubik y los videojuegos.
+					</p>
+				</div>
+				<div class="about__card">
+				<dl class="about__facts">
+					{facts.map((fact) => (
+						<div class="about__fact">
+							<Icon class="about__icon" name={fact.icon} width="22" height="22" />
+							<dt data-i18n={`about.${fact.key}Label`}>{fact.label}</dt>
+							<dd data-i18n={`about.${fact.key}Value`}>{fact.value}</dd>
+						</div>
+					))}
+				</dl>
+				{/* Un PDF por idioma: el CSS muestra el del idioma activo */}
+				<a class="about__cv about__cv--es" href="/docs/cv_frank.pdf" download="CV_Franklin_Amador.pdf">
+					<Icon name="mdi:download" width="20" height="20" />
+					Descargar CV
+				</a>
+				<a class="about__cv about__cv--en" href="/docs/cv_frank_en.pdf" download="CV_Franklin_Amador_EN.pdf" hreflang="en">
+					<Icon name="mdi:download" width="20" height="20" />
+					Download CV
+				</a>
+				</div>
 			</div>
 		</div>
 	</div>
-
 </section>

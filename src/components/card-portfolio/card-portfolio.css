@@ -2,7 +2,6 @@
 	width: 100%;
 	max-width: 380px;
 	height: 100%;
-	min-height: 480px;
 	overflow: hidden;
 	border-radius: 20px;
 	background: linear-gradient(145deg, var(--primary-10), var(--primary-0));
@@ -61,7 +60,7 @@
 	}
 }
 
-/* Dark mode: JS override applies average color gradient */
+/* Todas las portadas comparten estilo: el fondo del panel se fija por CSS */
 .card__portfolio .descripcion__container {
 	display: flex;
 	flex-direction: column;
@@ -69,14 +68,14 @@
 	padding: 2rem;
 	background: linear-gradient(
 		to bottom,
-		color-mix(in srgb, var(--primary-0) 90%, transparent),
+		color-mix(in srgb, var(--primary-20) 45%, var(--primary-0)),
 		var(--card-gradient-end)
 	);
 	color: var(--on-primary);
 	gap: 1.2rem;
 }
 
-/* Light mode: JS skips override; use a clean lavender-tinted panel */
+/* Light mode: clean lavender-tinted panel */
 [data-theme="light"] .card__portfolio .descripcion__container {
 	background: linear-gradient(
 		to bottom,
@@ -208,8 +207,6 @@
 @media screen and (max-width: 480px) {
 	.card__portfolio {
 		max-width: 100%;
-		height: auto;
-		min-height: 450px;
 	}
 
 	.card__portfolio img {

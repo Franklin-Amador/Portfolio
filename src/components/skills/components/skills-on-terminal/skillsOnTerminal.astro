@@ -1,104 +1,80 @@
 ---
-import TerminalIcon from '../../atoms/terminal-icon/TerminalIcon.astro';
+import Icon from '../../../atoms/Icon.astro';
 import Terminal from '../terminal/Terminal.astro';
 import './skills-on-terminal.css';
+
+const groups = [
+	{
+		key: 'languages',
+		path: '~/lenguajes',
+		skills: [
+			['Python', 'skill-icons:python-dark'],
+			['Go', 'skill-icons:golang'],
+			['Rust', 'skill-icons:rust'],
+			['TypeScript', 'skill-icons:typescript'],
+			['JavaScript', 'skill-icons:javascript'],
+			['Kotlin', 'skill-icons:kotlin-dark'],
+		],
+	},
+	{
+		key: 'web',
+		path: '~/web',
+		skills: [
+			['React', 'skill-icons:react-dark'],
+			['Astro', 'skill-icons:astro'],
+			['Next.js', 'skill-icons:nextjs-dark'],
+			['Node.js', 'skill-icons:nodejs-dark'],
+			['HTML', 'skill-icons:html'],
+			['CSS', 'skill-icons:css'],
+			['Tailwind', 'skill-icons:tailwindcss-dark'],
+			['Bootstrap', 'skill-icons:bootstrap'],
+			['Sass', 'skill-icons:sass'],
+			['GraphQL', 'skill-icons:graphql-dark'],
+		],
+	},
+	{
+		key: 'data',
+		path: '~/datos-ml',
+		skills: [
+			['scikit-learn', 'skill-icons:scikitlearn-dark'],
+			['FastAPI', 'logos:fastapi-icon'],
+			['ONNX', 'simple-icons:onnx'],
+			['Jupyter', 'logos:jupyter'],
+			['PostgreSQL', 'skill-icons:postgresql-dark'],
+			['MySQL', 'skill-icons:mysql-dark'],
+			['MongoDB', 'skill-icons:mongodb'],
+		],
+	},
+	{
+		key: 'cloud',
+		path: '~/nube-devops',
+		skills: [
+			['Docker', 'skill-icons:docker'],
+			['Terraform', 'skill-icons:terraform-dark'],
+			['Azure', 'skill-icons:azure-dark'],
+			['Cloudflare', 'logos:cloudflare-icon'],
+			['Vercel', 'skill-icons:vercel-dark'],
+			['Prometheus', 'logos:prometheus'],
+			['Grafana', 'logos:grafana'],
+		],
+	},
+];
 ---
 
 <Terminal nombre="Frank">
 	<div class="terminal__skills">
-		<div class="terminal__skills__container">
-			<TerminalIcon
-				src="/assets/javascript.svg"
-				color="#FFFF00"
-				name="JavaScript"
-			/>
-			<TerminalIcon
-				src="/assets/typescript.svg"
-				color="#3178C6"
-				name="TypeScript"
-			/>
-			<TerminalIcon
-				src="/assets/python.svg"
-				color="#FFD43B"
-				name="Python"
-			/>
-			<TerminalIcon
-				src="/assets/golang.svg"
-				color="#00ADD8"
-				name="Go"
-			/>
-			<TerminalIcon
-				src="/assets/react.svg"
-				color="#61DAFB"
-				name="React"
-			/>
-			<TerminalIcon
-				src="/assets/Astro.svg"
-				color="#FF5D01"
-				name="Astro"
-			/>
-			<TerminalIcon
-				src="/assets/nodejs.svg"
-				color="#68A063"
-				name="Node.js"
-			/>
-			<TerminalIcon src="/assets/html.svg" color="#FF000F" name="HTML" />
-			<TerminalIcon src="/assets/css.svg" color="#00A3FF" name="CSS" />
-			<TerminalIcon
-				src="/assets/tailwind.svg"
-				color="#06B6D4"
-				name="Tailwind"
-			/>
-			<TerminalIcon
-				src="/assets/bootstrap.svg"
-				color="#7838FF"
-				name="Bootstrap"
-			/>
-			<TerminalIcon
-				src="/assets/sass.svg"
-				color="#CC6699"
-				name="Sass"
-			/>
-			<TerminalIcon
-				src="/assets/mysql.svg"
-				color="#00758F"
-				name="MySQL"
-			/>
-			<TerminalIcon
-				src="/assets/mongodb.svg"
-				color="#47A248"
-				name="MongoDB"
-			/>
-			<TerminalIcon
-				src="/assets/docker.svg"
-				color="#2496ED"
-				name="Docker"
-			/>
-			<TerminalIcon
-				src="/assets/rust.svg"
-				color="#CE422B"
-				name="Rust"
-			/>
-			<TerminalIcon
-				src="/assets/kotlin.svg"
-				color="#7F52FF"
-				name="Kotlin"
-			/>
-			<TerminalIcon
-				src="/assets/graphql.svg"
-				color="#E10098"
-				name="GraphQL"
-			/>
-			<TerminalIcon
-				src="/assets/jupyter.svg"
-				color="#F37726"
-				name="Jupyter"
-			/>
-			<TerminalIcon
-				src="/assets/terraform.svg"
-				color="#844FBA"
-				name="Terraform"
-			/>
-		</div>
+		{groups.map((group, i) => (
+			<div class="skill-group" style={`--group: ${i}`}>
+				<p class="skill-group__path" data-i18n={`skills.groups.${group.key}`}>{group.path}</p>
+				<ul class="skill-group__list">
+					{group.skills.map(([name, icon]) => (
+						<li class="skill-chip">
+							<Icon name={icon} width="20" height="20" />
+							<span>{name}</span>
+						</li>
+					))}
+				</ul>
+			</div>
+		))}
 	</div>
 </Terminal>

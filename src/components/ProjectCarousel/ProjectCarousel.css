@@ -1,13 +1,13 @@
 .carousel-container {
 	width: 100%;
-	margin: 4rem 0 6rem;
+	margin: 3rem 0 0;
 	position: relative;
 	z-index: 1;
 }
 
 .carousel-featured-label {
 	text-align: center;
-	margin-bottom: 3rem;
+	margin-bottom: 2rem;
 }
 
 .carousel-featured-label span {
@@ -29,283 +29,158 @@
 .carousel-wrapper {
 	position: relative;
 	width: 100%;
-	height: 500px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
 	overflow: hidden;
-	padding: 0 8rem;
-	perspective: 1400px;
+	border-radius: 24px;
+	/* El scroll vertical y el zoom siguen siendo del navegador */
+	touch-action: pan-y pinch-zoom;
+	user-select: none;
+	-webkit-user-select: none;
 }
 
 .carousel-track {
-	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	transition: transform 0.3s ease-out;
+}
+
+.carousel-slide {
+	grid-area: 1 / 1;
+	display: flex;
+	opacity: 0;
+	transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease;
+}
+
+.carousel-slide.active {
+	opacity: 1;
+}
+
+/* ── Tarjeta: captura y texto, sin solaparse ── */
+.carousel-card {
 	width: 100%;
-	max-width: 720px;
-	height: 100%;
+	display: grid;
+	grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+	border-radius: 24px;
+	overflow: hidden;
+	background: var(--primary-10);
+	border: 1px solid var(--primary-30);
+}
+
+.carousel-card-media {
 	display: flex;
 	align-items: center;
 	justify-content: center;
+	padding: 2.4rem;
+	background:
+		radial-gradient(circle at 15% 10%, color-mix(in srgb, var(--primary-60) 45%, transparent), transparent 60%),
+		radial-gradient(circle at 90% 95%, color-mix(in srgb, var(--secondary-60) 40%, transparent), transparent 55%),
+		var(--primary-20);
 }
 
-/* ── Slide wrapper — posicionamiento (gestionado por React) ── */
-.carousel-slide {
-	position: absolute;
+.carousel-window {
 	width: 100%;
-	max-width: 720px;
-	height: 460px;
-}
-
-/* ── Card interior — border-radius + tilt (imperativo) ── */
-.carousel-card {
-	width: 100%;
-	height: 100%;
-	border-radius: 24px;
+	border-radius: 12px;
 	overflow: hidden;
-	/* isolation preserva overflow:hidden + border-radius durante transforms */
-	isolation: isolate;
-	backface-visibility: hidden;
-	-webkit-backface-visibility: hidden;
-	transform: perspective(1200px) rotateX(0deg) rotateY(0deg);
-	/* transitions específicas — 'all' es caro */
-	transition: transform 0.45s ease-out, box-shadow 0.6s ease;
-	box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
-	border: 1px solid rgba(255, 255, 255, 0.07);
+	background: #211b2b;
+	box-shadow: 0 14px 36px rgba(20, 4, 48, 0.35);
 }
 
-/* Capa propia solo para la tarjeta que se inclina con el ratón */
-@media (hover: hover) and (pointer: fine) {
-	.carousel-card.active {
-		will-change: transform;
-	}
+.carousel-window-bar {
+	display: flex;
+	gap: 6px;
+	padding: 8px 12px;
 }
 
-.carousel-card.active {
-	box-shadow:
-		0 32px 80px rgba(0, 0, 0, 0.55),
-		0 0 0 1px rgba(255, 255, 255, 0.1);
+.carousel-window-bar span {
+	width: 9px;
+	height: 9px;
+	border-radius: 50%;
+	background: #f30e45;
 }
 
-/* En claro la sombra negra se recorta contra el wrapper y deja un rectángulo gris */
-[data-theme="light"] .carousel-card,
-[data-theme="light"] .carousel-card.active {
-	box-shadow: 0 10px 20px rgba(80, 40, 160, 0.16);
-}
+.carousel-window-bar span:nth-child(2) { background: #ffae34; }
+.carousel-window-bar span:nth-child(3) { background: #48ff86; }
 
-/* ── Full-bleed image ── */
-.carousel-card-image {
-	position: absolute;
-	inset: 0;
-	z-index: 0;
-	background: var(--primary-20);
-}
-
-.carousel-card-image::after {
-	content: '';
-	position: absolute;
-	inset: 0;
-	background: linear-gradient(
-		to right,
-		rgba(0, 0, 0, 0.18) 0%,
-		transparent 38%
-	);
-	pointer-events: none;
-}
-
-.carousel-card-image img {
+.carousel-window img {
+	display: block;
 	width: 100%;
-	height: 100%;
-	object-fit: cover;
-	transition: transform 0.7s ease;
+	height: auto;
 }
 
-.carousel-card.active .carousel-card-image img {
-	transform: scale(1.04);
-}
-
-/* ── Glass panel (right 55%) ── */
 .carousel-card-content {
-	position: absolute;
-	right: 0;
-	top: 0;
-	bottom: 0;
-	width: 56%;
 	padding: 3rem;
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
 	gap: 1.6rem;
-	z-index: 2;
-	background: rgba(8, 4, 22, 0.72);
-	backdrop-filter: blur(28px) saturate(160%);
-	-webkit-backdrop-filter: blur(28px) saturate(160%);
-	border-left: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-[data-theme="light"] .carousel-card-content {
-	background: rgba(248, 244, 255, 0.80);
-	backdrop-filter: blur(28px) saturate(180%);
-	-webkit-backdrop-filter: blur(28px) saturate(180%);
-	border-left: 1px solid rgba(120, 60, 220, 0.10);
 }
 
 .carousel-card-title {
 	font-size: 2.4rem;
 	font-weight: 700;
-	color: #ffffff;
-	line-height: 1.2;
+	color: var(--primary-100);
+	line-height: 1.25;
 	margin: 0;
-}
-
-[data-theme="light"] .carousel-card-title {
-	color: var(--primary-99);
 }
 
 .carousel-card-description {
-	font-size: 1.35rem;
+	font-size: 1.4rem;
 	line-height: 1.65;
-	color: rgba(255, 255, 255, 0.82);
+	color: var(--primary-95);
 	margin: 0;
-	display: -webkit-box;
-	-webkit-line-clamp: 7;
-	-webkit-box-orient: vertical;
-	overflow: hidden;
-}
-
-[data-theme="light"] .carousel-card-description {
-	color: var(--primary-80);
 }
 
 .carousel-card-skills {
 	display: flex;
-	gap: 1.2rem;
+	gap: 1rem;
 	flex-wrap: wrap;
 }
 
 .carousel-card-skills .ico {
-	color: rgba(255, 255, 255, 0.75);
-	transition: color 0.3s ease, transform 0.3s ease;
-}
-
-[data-theme="light"] .carousel-card-skills .ico {
-	color: var(--primary-70);
-}
-
-.carousel-card-skills .ico:hover {
-	color: #ffffff;
-	transform: translateY(-3px);
-}
-
-[data-theme="light"] .carousel-card-skills .ico:hover {
-	color: var(--primary-95);
+	color: var(--primary-90);
 }
 
 .carousel-card-buttons {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 1.2rem;
 }
 
 .carousel-btn-link {
 	display: flex;
 	align-items: center;
+	justify-content: center;
 	gap: 0.6rem;
 	padding: 0.9rem 1.8rem;
-	background: rgba(255, 255, 255, 0.12);
-	color: #ffffff;
+	background: color-mix(in srgb, var(--primary-50) 18%, transparent);
+	color: var(--primary-100);
 	text-decoration: none;
 	border-radius: 10px;
 	font-size: 1.35rem;
 	font-weight: 600;
+	border: 1px solid color-mix(in srgb, var(--primary-60) 45%, transparent);
 	transition:
 		background-color 0.3s ease,
 		border-color 0.3s ease,
-		color 0.3s ease,
-		transform 0.3s ease,
-		box-shadow 0.3s ease;
-	border: 1px solid rgba(255, 255, 255, 0.15);
-	backdrop-filter: blur(8px);
+		transform 0.3s ease;
 }
 
 .carousel-btn-link:hover {
-	background: rgba(255, 255, 255, 0.22);
-	border-color: rgba(255, 255, 255, 0.28);
+	background: color-mix(in srgb, var(--primary-50) 34%, transparent);
+	border-color: var(--primary-60);
 	transform: translateY(-2px);
-	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-}
-
-[data-theme="light"] .carousel-btn-link {
-	background: color-mix(in srgb, var(--primary-50) 18%, transparent);
-	color: var(--primary-95);
-	border-color: color-mix(in srgb, var(--primary-60) 30%, transparent);
-}
-
-[data-theme="light"] .carousel-btn-link:hover {
-	background: color-mix(in srgb, var(--primary-50) 32%, transparent);
-	border-color: color-mix(in srgb, var(--primary-60) 50%, transparent);
 }
 
 .carousel-btn-demo {
-	background: rgba(134, 100, 238, 0.25);
-	border-color: rgba(134, 100, 238, 0.4);
+	background: color-mix(in srgb, var(--primary-50) 40%, transparent);
 }
 
-.carousel-btn-demo:hover {
-	background: rgba(134, 100, 238, 0.4);
-	border-color: rgba(134, 100, 238, 0.6);
-}
-
-/* ── Nav buttons ── */
-.carousel-btn {
-	position: absolute;
-	top: 50%;
-	transform: translateY(-50%);
-	width: 48px;
-	height: 48px;
-	border-radius: 50%;
-	background: rgba(255, 255, 255, 0.08);
-	border: 1px solid rgba(255, 255, 255, 0.15);
-	color: #ffffff;
-	cursor: pointer;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	transition:
-		background-color 0.3s ease,
-		border-color 0.3s ease,
-		color 0.3s ease,
-		transform 0.3s ease,
-		box-shadow 0.3s ease;
-	z-index: 20;
-}
-
-.carousel-btn:hover {
-	background: rgba(255, 255, 255, 0.18);
-	border-color: rgba(255, 255, 255, 0.3);
-	transform: translateY(-50%) scale(1.1);
-	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-}
-
-[data-theme="light"] .carousel-btn {
-	background: rgba(120, 60, 220, 0.12);
-	border-color: rgba(120, 60, 220, 0.25);
-	color: var(--primary-80);
-}
-
-[data-theme="light"] .carousel-btn:hover {
-	background: rgba(120, 60, 220, 0.22);
-	border-color: rgba(120, 60, 220, 0.45);
-}
-
-.carousel-btn-prev { left: 2rem; }
-.carousel-btn-next { right: 2rem; }
-
-/* ── Progress bar (reemplaza dots) ── */
+/* ── Progreso y controles (fuera de la tarjeta, no tapan nada) ── */
 .carousel-progress-wrap {
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	gap: 1.2rem;
-	margin-top: 2.4rem;
+	margin-top: 2rem;
 }
 
 .carousel-progress {
@@ -319,11 +194,7 @@
 
 .carousel-progress-fill {
 	height: 100%;
-	background: linear-gradient(
-		to right,
-		var(--primary-60),
-		var(--secondary-60)
-	);
+	background: linear-gradient(to right, var(--primary-60), var(--secondary-60));
 	border-radius: 99px;
 	transform-origin: left;
 	transform: scaleX(0);
@@ -342,91 +213,101 @@
 .carousel-slide-counter {
 	font-size: 1.2rem;
 	font-weight: 600;
-	color: var(--primary-70);
+	color: var(--primary-80);
 	white-space: nowrap;
 	font-variant-numeric: tabular-nums;
 }
 
-/* ── Responsive ── */
-@media screen and (max-width: 1024px) {
-	.carousel-wrapper {
-		padding: 0 6rem;
-		height: 520px;
-	}
-
-	.carousel-slide {
-		max-width: 520px;
-		height: 480px;
-	}
-
-	.carousel-card-content {
-		width: 60%;
-		padding: 2.4rem;
-	}
-
-	.carousel-card-description {
-		-webkit-line-clamp: 6;
-	}
+.carousel-controls {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 1.6rem;
+	margin-top: 1rem;
 }
 
-@media screen and (max-width: 768px) {
-	.carousel-wrapper {
-		padding: 0 4.5rem;
-		height: 500px;
+.carousel-btn {
+	flex-shrink: 0;
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	background: color-mix(in srgb, var(--primary-50) 14%, transparent);
+	border: 1px solid color-mix(in srgb, var(--primary-60) 45%, transparent);
+	color: var(--primary-90);
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+.carousel-btn:hover {
+	background: color-mix(in srgb, var(--primary-50) 30%, transparent);
+	transform: scale(1.08);
+}
+
+.carousel-dots {
+	display: flex;
+}
+
+/* Área pulsable de 28px con un punto de 10px dentro */
+.carousel-dot {
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.carousel-dot::before {
+	content: '';
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: var(--primary-60);
+	opacity: 0.4;
+	transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.carousel-dot:hover::before {
+	opacity: 0.75;
+}
+
+.carousel-dot.active::before {
+	opacity: 1;
+	transform: scale(1.35);
+}
+
+/* ── Responsive ── */
+@media screen and (max-width: 860px) {
+	/* Captura entera arriba y texto debajo */
+	.carousel-card {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: auto 1fr;
 	}
 
-	.carousel-slide {
-		max-width: 360px;
-		height: 460px;
+	.carousel-card-media {
+		padding: 1.4rem;
 	}
 
-	/* En mobile el glass baja al 58% inferior */
-	.carousel-card-image::after {
-		background: linear-gradient(
-			to bottom,
-			transparent 38%,
-			rgba(0, 0, 0, 0.25) 100%
-		);
+	.carousel-window {
+		max-width: 560px;
 	}
 
 	.carousel-card-content {
-		width: 100%;
-		top: auto;
-		right: 0;
-		left: 0;
-		height: auto;
-		min-height: 58%;
-		max-height: 78%;
-		border-left: none;
-		border-top: 1px solid rgba(255, 255, 255, 0.08);
+		justify-content: flex-start;
 		padding: 2rem;
 		gap: 1.2rem;
 	}
 
-	[data-theme="light"] .carousel-card-content {
-		border-left: none;
-		border-top: 1px solid rgba(120, 60, 220, 0.10);
-	}
-
 	.carousel-card-title { font-size: 2rem; }
+	.carousel-card-description { font-size: 1.35rem; }
 
-	.carousel-card-description {
-		font-size: 1.25rem;
-		-webkit-line-clamp: 8;
-	}
-
-	.carousel-btn {
-		width: 40px;
-		height: 40px;
-		top: 22%;
-	}
-
-	.carousel-btn-prev { left: 0.8rem; }
-	.carousel-btn-next { right: 0.8rem; }
-
-	.carousel-card-buttons { flex-direction: row; }
 	.carousel-btn-link {
-		justify-content: center;
 		flex: 1;
 		padding-inline: 1rem;
 		white-space: nowrap;
@@ -434,46 +315,17 @@
 }
 
 @media screen and (max-width: 480px) {
-	.carousel-wrapper {
-		padding: 0 3.5rem;
-		height: 520px;
-	}
-
-	.carousel-slide {
-		max-width: calc(100vw - 7rem);
-		height: 480px;
-	}
-
-	.carousel-card-content {
-		padding: 1.5rem;
-		gap: 1rem;
-	}
-
-	.carousel-card-title { font-size: 1.8rem; }
-	.carousel-card-description {
-		font-size: 1.2rem;
-	}
-
-	.carousel-card-skills { gap: 0.8rem; }
-
-	.carousel-card-skills .ico,
-	.carousel-card-skills .ico svg {
-		width: 28px;
-		height: 28px;
-	}
+	.carousel-card-media { padding: 1rem; }
+	.carousel-card-content { padding: 1.6rem; }
+	.carousel-controls { gap: 0.6rem; }
 }
 
-@media screen and (max-width: 380px) {
-	.carousel-wrapper {
-		padding: 0 3rem;
-		height: 520px;
+@media (prefers-reduced-motion: reduce) {
+	.carousel-track,
+	.carousel-slide,
+	.carousel-btn,
+	.carousel-btn-link,
+	.carousel-dot::before {
+		transition: none;
 	}
-
-	.carousel-slide {
-		max-width: calc(100vw - 6rem);
-		height: 480px;
-	}
-
-	.carousel-card-content { padding: 1.2rem; }
-	.carousel-card-title { font-size: 1.6rem; }
 }
