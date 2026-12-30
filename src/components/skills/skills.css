@@ -21,6 +21,13 @@
 	gap: 1.1rem;
 }
 
+/* Con JS los SVG no se piden hasta acercarse; oculto para no ver un cuadrado sólido */
+.js #skills:not([data-icons-ready]) [data-skill-icon] {
+	visibility: hidden;
+	-webkit-mask-image: none;
+	mask-image: none;
+}
+
 @media screen and (max-width: 768px) {
 	#skills {
 		flex-direction: column-reverse;

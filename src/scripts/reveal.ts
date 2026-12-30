@@ -1,4 +1,7 @@
 const initReveal = () => {
+	// Marca para el respaldo del <head>: el reveal sí se cargó
+	document.documentElement.setAttribute('data-reveal-ready', '');
+
 	const elements = document.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-revealed)');
 	if (elements.length === 0) return;
 

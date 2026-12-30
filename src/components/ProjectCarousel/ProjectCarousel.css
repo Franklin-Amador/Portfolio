@@ -54,7 +54,6 @@
 	width: 100%;
 	max-width: 720px;
 	height: 460px;
-	will-change: transform, opacity;
 }
 
 /* ── Card interior — border-radius + tilt (imperativo) ── */
@@ -63,8 +62,8 @@
 	height: 100%;
 	border-radius: 24px;
 	overflow: hidden;
-	/* will-change fuerza capa GPU y preserva overflow:hidden + border-radius durante transforms */
-	will-change: transform;
+	/* isolation preserva overflow:hidden + border-radius durante transforms */
+	isolation: isolate;
 	backface-visibility: hidden;
 	-webkit-backface-visibility: hidden;
 	transform: perspective(1200px) rotateX(0deg) rotateY(0deg);
@@ -72,6 +71,13 @@
 	transition: transform 0.45s ease-out, box-shadow 0.6s ease;
 	box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
 	border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+/* Capa propia solo para la tarjeta que se inclina con el ratón */
+@media (hover: hover) and (pointer: fine) {
+	.carousel-card.active {
+		will-change: transform;
+	}
 }
 
 .carousel-card.active {
@@ -176,21 +182,21 @@
 	flex-wrap: wrap;
 }
 
-.carousel-card-skills iconify-icon {
+.carousel-card-skills .ico {
 	color: rgba(255, 255, 255, 0.75);
-	transition: all 0.3s ease;
+	transition: color 0.3s ease, transform 0.3s ease;
 }
 
-[data-theme="light"] .carousel-card-skills iconify-icon {
+[data-theme="light"] .carousel-card-skills .ico {
 	color: var(--primary-70);
 }
 
-.carousel-card-skills iconify-icon:hover {
+.carousel-card-skills .ico:hover {
 	color: #ffffff;
 	transform: translateY(-3px);
 }
 
-[data-theme="light"] .carousel-card-skills iconify-icon:hover {
+[data-theme="light"] .carousel-card-skills .ico:hover {
 	color: var(--primary-95);
 }
 
@@ -210,7 +216,12 @@
 	border-radius: 10px;
 	font-size: 1.35rem;
 	font-weight: 600;
-	transition: all 0.3s ease;
+	transition:
+		background-color 0.3s ease,
+		border-color 0.3s ease,
+		color 0.3s ease,
+		transform 0.3s ease,
+		box-shadow 0.3s ease;
 	border: 1px solid rgba(255, 255, 255, 0.15);
 	backdrop-filter: blur(8px);
 }
@@ -258,9 +269,13 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	transition: all 0.3s ease;
+	transition:
+		background-color 0.3s ease,
+		border-color 0.3s ease,
+		color 0.3s ease,
+		transform 0.3s ease,
+		box-shadow 0.3s ease;
 	z-index: 20;
-	backdrop-filter: blur(10px);
 }
 
 .carousel-btn:hover {
@@ -311,6 +326,17 @@
 	);
 	border-radius: 99px;
 	transform-origin: left;
+	transform: scaleX(0);
+}
+
+.carousel-progress-fill.running {
+	animation: carousel-progress linear forwards;
+}
+
+@keyframes carousel-progress {
+	to {
+		transform: scaleX(1);
+	}
 }
 
 .carousel-slide-counter {
@@ -430,7 +456,8 @@
 
 	.carousel-card-skills { gap: 0.8rem; }
 
-	.carousel-card-skills iconify-icon {
+	.carousel-card-skills .ico,
+	.carousel-card-skills .ico svg {
 		width: 28px;
 		height: 28px;
 	}

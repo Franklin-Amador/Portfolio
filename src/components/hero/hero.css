@@ -28,8 +28,10 @@
 .hero .hero__img {
 	width: 100%;
 	max-width: 38rem;
-	border-radius: 100%;
+	border-radius: 50%;
 	height: auto;
+	aspect-ratio: 1;
+	object-fit: cover;
 	box-shadow:
 		0 0 0 4px color-mix(in srgb, var(--primary-60) 35%, transparent),
 		0 24px 60px color-mix(in srgb, var(--primary-60) 25%, transparent);
@@ -87,9 +89,16 @@
 @media screen and (max-width: 768px) {
 	.hero {
 		padding: 12rem 0 5rem 0;
+		/* Crece si el contenido no cabe en la pantalla */
+		height: auto;
+	}
+	/* Los botones quedan por encima del degradado inferior */
+	.hero .hero__buttons {
+		position: relative;
+		z-index: 1;
 	}
 	.hero .hero__img {
-		max-width: 28rem;
+		max-width: 24rem;
 	}
 	.hero .hero__container {
 		display: flex;
@@ -101,6 +110,13 @@
 	}
 	.hero .text__content {
 		align-items: center;
+		padding: 0 var(--section-px);
+		/* Compensa las líneas extra que añade el margen lateral */
+		gap: 2.4rem;
+	}
+
+	.hero .hero__subtitle {
+		text-align: center;
 	}
 
 	.hero .hero__text {

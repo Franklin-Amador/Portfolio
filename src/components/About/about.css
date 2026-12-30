@@ -1,91 +1,49 @@
 .about {
 	display: flex;
 	justify-content: center;
-	align-items: center;
-	gap: 1rem;
 	width: 100%;
 }
 
+/* Sin padding inferior: la sección siguiente ya trae su margen */
 .about__container {
-	display: flex;
+	width: 100%;
 	max-width: var(--max-width);
-	padding: var(--section-py) var(--section-px);
-	justify-content: space-around;
+	padding: var(--section-py) var(--section-px) 0;
+}
+
+/* Dos columnas de igual altura */
+.about__columns {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
 	gap: var(--content-gap);
-}
-
-.about__img {
-	background-color: #0d0045;
-	-webkit-mask-image: radial-gradient(ellipse, #000 53%, #0000 68%);
-	mask-image: radial-gradient(ellipse, #000 53%, #0000 68%);
-	border-radius: 50%;
-	object-fit: cover;
-	width: 39.5rem;
-	height: 48.1rem;
-	min-width: 39.5rem;
-	min-height: 48.1rem;
-}
-
-.about__content {
-	display: flex;
-	flex-direction: column;
-	max-width: 75rem;
-	gap: 2.1rem;
-	justify-content: center;
 }
 
 .about__text {
 	font-size: 1.6rem;
-	max-width: 70.19rem;
 	background: color-mix(in srgb, var(--primary-0) 95%, transparent);
 	padding: 2rem;
 	border-radius: 16px;
-	backdrop-filter: blur(10px);
 	box-shadow: inset 0 0 30px color-mix(in srgb, var(--primary-100) 5%, transparent);
 	line-height: 1.6;
 }
 
-/* Tablet */
-@media screen and (max-width: 1024px) {
-	.about__container {
-		gap: 3rem;
-	}
-
-	.about__img {
-		width: 30rem;
-		height: 36.5rem;
-		min-width: 30rem;
-		min-height: 36.5rem;
-	}
-}
-
 /* Mobile */
 @media screen and (max-width: 768px) {
+	/* El margen superior deja el título libre de la cabecera al usar el menú */
 	.about__container {
-		flex-direction: column-reverse;
-		align-items: center;
-		gap: 2rem;
+		padding-top: 9rem;
 	}
 
-	.about__img {
-		width: 24rem;
-		height: 29.2rem;
-		min-width: 24rem;
-		min-height: 29.2rem;
+	.about__columns {
+		grid-template-columns: 1fr;
+		gap: 2rem;
 	}
 }
 
 /* Small mobile */
 @media screen and (max-width: 400px) {
 	.about__container {
-		padding: 5rem 1.5rem;
-	}
-
-	.about__img {
-		width: 20rem;
-		height: 24.4rem;
-		min-width: 20rem;
-		min-height: 24.4rem;
+		padding-inline: 1.5rem;
 	}
 
 	.about__text {

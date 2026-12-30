@@ -16,12 +16,23 @@
 	const canvas = document.getElementById('neural-canvas');
 	if (!canvas || !(canvas instanceof HTMLCanvasElement)) return;
 
-	if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-		canvas.style.display = 'none';
-		return;
-	}
-
 	const ctx = canvas.getContext('2d');
+	if (!ctx) return;
+
+	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+	const coarsePointer = window.matchMedia('(pointer: coarse)');
+	const isMobile = () => coarsePointer.matches || window.innerWidth < 768;
+
+	// Las constantes "por fotograma" están calibradas a 60 Hz
+	const FRAME_MS = 1000 / 60;
+	const MAX_DELTA_MS = 50;
+	const MOBILE_FRAME_MS = 1000 / 30;
+
+	// Sprites de brillo prerenderizados: tonos y niveles de destello cuantizados
+	const SPRITE_SIZE = 128;
+	const TONES = 24;
+	const FLASH_STEPS = 8;
+	const MAX_MIX = 0.85;
 
 	const CFG = {
 		nodeDensity: 18000, // px² por nodo: la cantidad se adapta a la pantalla
@@ -43,6 +54,8 @@
 		maxChainGen: 3,
 		maxPulses: 36,
 		cursorRadius: 170,
+		mobileMinNodes: 20,
+		mobileMaxNodes: 45,
 	};
 
 	let W = 0, H = 0;
@@ -71,14 +84,27 @@
 		if (sec) secondary = sec;
 	}
 
+	let dpr = 1;
+
+	// Devuelve false si no hizo falta reasignar el canvas
 	function resize() {
+		// Tamaño de la caja CSS (100vw × 100vh): no cambia con la barra de direcciones móvil
+		const w = canvas.clientWidth || window.innerWidth;
+		const h = canvas.clientHeight || window.innerHeight;
 		// Canvas a resolución física (retina): sin esto las líneas se ven borrosas
-		const dpr = Math.min(window.devicePixelRatio || 1, 2);
-		W = window.innerWidth;
-		H = window.innerHeight;
+		const nextDpr = Math.min(window.devicePixelRatio || 1, isMobile() ? 1.5 : 2);
+		if (nextDpr === dpr && w === W) {
+			if (h === H) return false;
+			// En táctil, una variación pequeña de altura se absorbe estirando el canvas
+			if (coarsePointer.matches && Math.abs(h - H) < 120) return false;
+		}
+		dpr = nextDpr;
+		W = w;
+		H = h;
 		canvas.width = W * dpr;
 		canvas.height = H * dpr;
 		ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+		return true;
 	}
 
 	const lerp = (a, b, t) => Math.round(a + (b - a) * t);
@@ -97,13 +123,16 @@
 			alpha: (0.55 + Math.random() * 0.45) * (0.6 + depth * 0.4),
 			phase: Math.random() * Math.PI * 2,
 			// mix: posición de cada nodo en el degradado morado→rosa de la marca
-			mix: Math.pow(Math.random(), 1.6) * 0.85,
+			mix: Math.pow(Math.random(), 1.6) * MAX_MIX,
 			flash: 0,
 		};
 	}
 
 	function targetCount() {
-		return Math.max(CFG.minNodes, Math.min(CFG.maxNodes, Math.round((W * H) / CFG.nodeDensity)));
+		const mobile = isMobile();
+		const min = mobile ? CFG.mobileMinNodes : CFG.minNodes;
+		const max = mobile ? CFG.mobileMaxNodes : CFG.maxNodes;
+		return Math.max(min, Math.min(max, Math.round((W * H) / CFG.nodeDensity)));
 	}
 
 	function spawnPulse(from, gen = 0) {
@@ -121,7 +150,11 @@
 		pulses.push({ from: a, to, t: 0, gen });
 	}
 
-	function update() {
+	// k = tiempo transcurrido expresado en fotogramas de 60 Hz
+	function update(k) {
+		const damping = Math.pow(CFG.damping, k);
+		const flashDecay = Math.pow(0.93, k);
+
 		for (const n of nodes) {
 			const dx = n.x - mouse.x;
 			const dy = n.y - mouse.y;
@@ -131,8 +164,8 @@
 			if (dSq < rSq && dSq > 0.01) {
 				const d = Math.sqrt(dSq);
 				const f = (1 - d / CFG.repulsionRadius) * CFG.repulsionStrength;
-				n.vx += (dx / d) * f;
-				n.vy += (dy / d) * f;
+				n.vx += (dx / d) * f * k;
+				n.vy += (dy / d) * f * k;
 			}
 
 			const spd = Math.sqrt(n.vx * n.vx + n.vy * n.vy);
@@ -141,12 +174,12 @@
 				n.vy = (n.vy / spd) * CFG.speedCap;
 			}
 
-			n.vx *= CFG.damping;
-			n.vy *= CFG.damping;
-			n.x += n.vx;
-			n.y += n.vy;
-			n.phase += 0.022;
-			if (n.flash > 0) n.flash *= 0.93;
+			n.vx *= damping;
+			n.vy *= damping;
+			n.x += n.vx * k;
+			n.y += n.vy * k;
+			n.phase += 0.022 * k;
+			if (n.flash > 0) n.flash *= flashDecay;
 
 			if (n.x < 0)  { n.x = 0;  n.vx = Math.abs(n.vx); }
 			if (n.x > W)  { n.x = W;  n.vx = -Math.abs(n.vx); }
@@ -156,7 +189,7 @@
 
 		for (let i = pulses.length - 1; i >= 0; i--) {
 			const p = pulses[i];
-			p.t += CFG.pulseStep;
+			p.t += CFG.pulseStep * k;
 			if (p.t >= 1) {
 				// La señal "activa" al nodo receptor y puede seguir propagándose
 				p.to.flash = 1;
@@ -168,11 +201,60 @@
 		}
 
 		for (let i = rings.length - 1; i >= 0; i--) {
-			rings[i].t += 0.018;
+			rings[i].t += 0.018 * k;
 			if (rings[i].t >= 1) rings.splice(i, 1);
 		}
 
-		if (Math.random() < CFG.pulseChance) spawnPulse();
+		if (Math.random() < 1 - Math.pow(1 - CFG.pulseChance, k)) spawnPulse();
+	}
+
+	// Brillo radial del color indicado, con las paradas (posición, opacidad) dadas
+	function makeGlow(rgb, stops) {
+		const sprite = document.createElement('canvas');
+		sprite.width = sprite.height = SPRITE_SIZE;
+		const c = sprite.getContext('2d');
+		const half = SPRITE_SIZE / 2;
+		const g = c.createRadialGradient(half, half, 0, half, half, half);
+		for (const [pos, alpha] of stops) g.addColorStop(pos, `rgba(${rgb},${alpha})`);
+		c.fillStyle = g;
+		c.beginPath();
+		c.arc(half, half, half, 0, Math.PI * 2);
+		c.fill();
+		return sprite;
+	}
+
+	// Caché perezosa; se vacía al cambiar de tema
+	let nodeSprites = new Map();
+	let pulseSprite = null;
+	let cursorSprite = null;
+
+	function nodeSprite(mix, flash) {
+		const tone = Math.round((mix / MAX_MIX) * (TONES - 1));
+		const step = Math.round(Math.min(1, flash) * FLASH_STEPS);
+		const key = tone * (FLASH_STEPS + 1) + step;
+		let entry = nodeSprites.get(key);
+		if (!entry) {
+			const t = (tone / (TONES - 1)) * MAX_MIX;
+			// El destello empuja el color hacia blanco
+			const white = (step / FLASH_STEPS) * 0.65;
+			const rgb = [
+				lerp(lerp(primary.r, secondary.r, t), 255, white),
+				lerp(lerp(primary.g, secondary.g, t), 255, white),
+				lerp(lerp(primary.b, secondary.b, t), 255, white),
+			].join(',');
+			entry = {
+				color: `rgb(${rgb})`,
+				// Opacidades relativas al centro (0.55); el resto va en globalAlpha
+				glow: makeGlow(rgb, [[0, 1], [0.45, 0.18 / 0.55], [1, 0]]),
+			};
+			nodeSprites.set(key, entry);
+		}
+		return entry;
+	}
+
+	function drawGlow(sprite, x, y, radius, alpha) {
+		ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+		ctx.drawImage(sprite, x - radius, y - radius, radius * 2, radius * 2);
 	}
 
 	function draw() {
@@ -220,13 +302,9 @@
 				ctx.stroke();
 			}
 
-			const cg = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 26);
-			cg.addColorStop(0, `rgba(${sr},${sg},${sb},0.32)`);
-			cg.addColorStop(1, `rgba(${sr},${sg},${sb},0)`);
-			ctx.beginPath();
-			ctx.arc(mouse.x, mouse.y, 26, 0, Math.PI * 2);
-			ctx.fillStyle = cg;
-			ctx.fill();
+			if (!cursorSprite) cursorSprite = makeGlow(`${sr},${sg},${sb}`, [[0, 1], [1, 0]]);
+			drawGlow(cursorSprite, mouse.x, mouse.y, 26, 0.32);
+			ctx.globalAlpha = 1;
 		}
 
 		// Ondas expansivas de los clics
@@ -242,6 +320,8 @@
 		}
 
 		// Pulses traveling along connections
+		if (!pulseSprite) pulseSprite = makeGlow(`${sr},${sg},${sb}`, [[0, 1], [0.35, 0.35 / 0.9], [1, 0]]);
+		ctx.fillStyle = `rgb(${sr},${sg},${sb})`;
 		for (const p of pulses) {
 			const x = p.from.x + (p.to.x - p.from.x) * p.t;
 			const y = p.from.y + (p.to.y - p.from.y) * p.t;
@@ -249,18 +329,11 @@
 			// Fade in/out at endpoints
 			const fade = Math.sin(p.t * Math.PI);
 
-			const glow = ctx.createRadialGradient(x, y, 0, x, y, 12);
-			glow.addColorStop(0, `rgba(${sr},${sg},${sb},${0.9 * fade})`);
-			glow.addColorStop(0.35, `rgba(${sr},${sg},${sb},${0.35 * fade})`);
-			glow.addColorStop(1, `rgba(${sr},${sg},${sb},0)`);
-			ctx.beginPath();
-			ctx.arc(x, y, 12, 0, Math.PI * 2);
-			ctx.fillStyle = glow;
-			ctx.fill();
+			drawGlow(pulseSprite, x, y, 12, 0.9 * fade);
 
+			ctx.globalAlpha = Math.max(0, Math.min(1, fade));
 			ctx.beginPath();
 			ctx.arc(x, y, 2.5, 0, Math.PI * 2);
-			ctx.fillStyle = `rgba(${sr},${sg},${sb},${fade})`;
 			ctx.fill();
 		}
 
@@ -269,52 +342,90 @@
 			const f = n.flash > 0.02 ? n.flash : 0;
 			const pulse = 0.72 + Math.sin(n.phase) * 0.28 + f * 0.9;
 			const glowR = n.r * (5.5 + f * 4);
-			// El destello empuja el color hacia blanco
-			const nr = lerp(lerp(pr, sr, n.mix), 255, f * 0.65);
-			const ng = lerp(lerp(pg, sg, n.mix), 255, f * 0.65);
-			const nb = lerp(lerp(pb, sb, n.mix), 255, f * 0.65);
 			const alpha = Math.min(1, n.alpha + f * 0.5);
+			const sprite = nodeSprite(n.mix, f);
 
-			const glow = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, glowR);
-			glow.addColorStop(0, `rgba(${nr},${ng},${nb},${alpha * 0.55 * pulse})`);
-			glow.addColorStop(0.45, `rgba(${nr},${ng},${nb},${alpha * 0.18 * pulse})`);
-			glow.addColorStop(1, `rgba(${nr},${ng},${nb},0)`);
-			ctx.beginPath();
-			ctx.arc(n.x, n.y, glowR, 0, Math.PI * 2);
-			ctx.fillStyle = glow;
-			ctx.fill();
+			drawGlow(sprite.glow, n.x, n.y, glowR, alpha * 0.55 * pulse);
 
+			ctx.globalAlpha = alpha;
 			ctx.beginPath();
 			ctx.arc(n.x, n.y, n.r * pulse, 0, Math.PI * 2);
-			ctx.fillStyle = `rgba(${nr},${ng},${nb},${alpha})`;
+			ctx.fillStyle = sprite.color;
 			ctx.fill();
 		}
+		ctx.globalAlpha = 1;
 	}
 
-	let visible = true;
+	// Un único bucle: rafId distinto de 0 significa que ya está en marcha
+	let rafId = 0;
+	let last = 0;
+
+	function tick(now) {
+		rafId = requestAnimationFrame(tick);
+		const elapsed = last ? now - last : FRAME_MS;
+		// En móvil se dibuja a unos 30 fps (con margen para el jitter de rAF)
+		if (last && isMobile() && elapsed < MOBILE_FRAME_MS - 4) return;
+		last = now;
+		update(Math.min(elapsed, MAX_DELTA_MS) / FRAME_MS);
+		draw();
+	}
+
+	function start() {
+		if (rafId || reduceMotion.matches || document.visibilityState !== 'visible') return;
+		last = 0;
+		rafId = requestAnimationFrame(tick);
+	}
+
+	function stop() {
+		cancelAnimationFrame(rafId);
+		rafId = 0;
+	}
+
 	document.addEventListener('visibilitychange', () => {
-		visible = document.visibilityState === 'visible';
-		if (visible) tick();
+		if (document.visibilityState === 'visible') start();
+		else stop();
 	});
 
-	function tick() {
-		if (!visible) return;
-		update();
-		draw();
-		requestAnimationFrame(tick);
-	}
-
-	window.addEventListener('resize', () => {
-		resize();
-		for (const n of nodes) {
-			n.x = Math.min(n.x, W);
-			n.y = Math.min(n.y, H);
+	function fit() {
+		if (reduceMotion.matches) return;
+		if (resize()) {
+			for (const n of nodes) {
+				n.x = Math.min(n.x, W);
+				n.y = Math.min(n.y, H);
+			}
 		}
 		// Ajustar la densidad al nuevo tamaño
 		const target = targetCount();
 		while (nodes.length < target) nodes.push(makeNode());
-		if (nodes.length > target) nodes.length = target;
+		if (nodes.length > target) {
+			nodes.length = target;
+			pulses = [];
+		}
+		// Reasignar el canvas lo borra: repintar para no parpadear
+		draw();
+	}
+
+	// resize se agrupa en un fotograma
+	let resizeId = 0;
+	window.addEventListener('resize', () => {
+		if (resizeId) return;
+		resizeId = requestAnimationFrame(() => {
+			resizeId = 0;
+			fit();
+		});
 	});
+
+	function applyMotionPreference() {
+		if (reduceMotion.matches) {
+			stop();
+			canvas.style.display = 'none';
+		} else {
+			canvas.style.display = '';
+			fit();
+			start();
+		}
+	}
+	reduceMotion.addEventListener('change', applyMotionPreference);
 
 	document.addEventListener('mousemove', (e) => {
 		mouse.x = e.clientX;
@@ -338,6 +449,7 @@
 
 	// Clic = activación: onda expansiva, empuje suave y señales desde el nodo más cercano
 	document.addEventListener('click', (e) => {
+		if (!rafId) return;
 		const cx = e.clientX, cy = e.clientY;
 		rings.push({ x: cx, y: cy, t: 0 });
 
@@ -362,14 +474,16 @@
 	});
 
 	// Re-read palette on theme toggle
-	new MutationObserver(readColors).observe(
+	new MutationObserver(() => {
+		readColors();
+		nodeSprites = new Map();
+		pulseSprite = cursorSprite = null;
+	}).observe(
 		document.documentElement,
 		{ attributes: true, attributeFilter: ['data-theme'] }
 	);
 
-	resize();
 	readColors();
-	nodes = Array.from({ length: targetCount() }, makeNode);
-	tick();
+	applyMotionPreference();
 })();
 </script>

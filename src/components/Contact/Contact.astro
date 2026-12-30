@@ -1,6 +1,7 @@
 ---
 import Title from '../atoms/Title.astro';
 import SocialIcons from '../SocialIcons.astro';
+import Icon from '../atoms/Icon.astro';
 import './contact.css';
 ---
 
@@ -13,24 +14,24 @@ import './contact.css';
 		
 		<div class="contact__content">
 			<div class="contact__info">
-				<a href="mailto:joelamador55@gmail.com" class="contact__item" data-reveal>
-					<iconify-icon icon="mdi:email" width="30" height="30"></iconify-icon>
+				<a href="mailto:joelamador55@gmail.com" class="contact__item contact__item--email" data-reveal>
+					<Icon name="mdi:email" width="30" height="30" />
 					<div>
 						<h3 data-i18n="contact.emailLabel">Email</h3>
 						<span class="contact__link" data-i18n="contact.emailText">Envíame un correo</span>
 					</div>
 				</a>
 
-				<a href="https://github.com/Franklin-Amador" target="_blank" rel="noopener noreferrer" class="contact__item" data-reveal style="--reveal-delay: 80ms">
-					<iconify-icon icon="mdi:github" width="30" height="30"></iconify-icon>
+				<a href="https://github.com/Franklin-Amador" target="_blank" rel="noopener noreferrer" class="contact__item contact__item--github" data-reveal style="--reveal-delay: 80ms">
+					<Icon name="mdi:github" width="30" height="30" />
 					<div>
 						<h3 data-i18n="contact.githubLabel">GitHub</h3>
 						<span class="contact__link">Franklin-Amador</span>
 					</div>
 				</a>
 
-				<a href="https://www.linkedin.com/in/franklin-amador-438321367" target="_blank" rel="noopener noreferrer" class="contact__item" data-reveal style="--reveal-delay: 160ms">
-					<iconify-icon icon="mdi:linkedin" width="30" height="30"></iconify-icon>
+				<a href="https://www.linkedin.com/in/franklin-amador-438321367" target="_blank" rel="noopener noreferrer" class="contact__item contact__item--linkedin" data-reveal style="--reveal-delay: 160ms">
+					<Icon name="mdi:linkedin" width="30" height="30" />
 					<div>
 						<h3 data-i18n="contact.linkedinLabel">LinkedIn</h3>
 						<span class="contact__link" data-i18n="contact.linkedinText">Conéctate conmigo</span>

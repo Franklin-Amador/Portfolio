@@ -1,8 +1,6 @@
 ---
-import { Image } from 'astro:assets';
 import SocialIcons from '../SocialIcons.astro';
 import Title from '../atoms/Title.astro';
-import foto from '../../assets/img/foto.jpeg';
 import "./about.css"
 
 
@@ -10,25 +8,16 @@ import "./about.css"
 
 <section id="about" class="about">
 	<div class="about__container">
-		<Image
-			class="about__img"
-			src={foto}
-			alt="Foto de perfil de Franklin Amador"
-			width={600}
-			format="webp"
-			loading="lazy"
-			data-reveal="left"
-		/>
-
-
 		<div class="about__content" data-reveal="right">
 			<Title margin="1rem" contenido="Sobre mí" i18nKey="about.title" align="left" />
-			<p class="about__text" data-i18n="about.description1">
-				¡Hola! Soy Franklin, Full Stack Developer con enfoque en Data Engineering, Machine Learning y DevOps. Actualmente estudio Ingeniería en Sistemas, combinando teoría académica con práctica profesional en proyectos reales.
-			</p>
-			<p class="about__text" data-i18n="about.description2">
-				Me apasiona construir sistemas que extraen valor de los datos: desde pipelines ETL hasta modelos ML en producción, pasando por infraestructura cloud automatizada. Trabajo con Python, FastAPI, Docker, Kubernetes y herramientas de observabilidad como Prometheus y Grafana. Cuando no estoy programando, disfruto de la música, la naturaleza, el origami, resolver puzzles, los cubos de Rubik y los videojuegos.
-			</p>
+			<div class="about__columns">
+				<p class="about__text" data-i18n="about.description1">
+					¡Hola! Soy Franklin, Full Stack Developer con enfoque en Data Engineering, Machine Learning y DevOps. Actualmente estudio Ingeniería en Sistemas, combinando teoría académica con práctica profesional en proyectos reales.
+				</p>
+				<p class="about__text" data-i18n="about.description2">
+					Me apasiona construir sistemas que extraen valor de los datos: desde pipelines ETL hasta modelos ML en producción, pasando por infraestructura cloud automatizada. Trabajo con Python, FastAPI, Docker, Kubernetes y herramientas de observabilidad como Prometheus y Grafana. Cuando no estoy programando, disfruto de la música, la naturaleza, el origami, resolver puzzles, los cubos de Rubik y los videojuegos.
+				</p>
+			</div>
 		</div>
 	</div>
 

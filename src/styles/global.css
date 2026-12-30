@@ -1,3 +1,34 @@
+/* Montserrat autoalojada: solo latin y sin cursiva (el sitio no la usa) */
+@font-face {
+	font-family: 'Montserrat Variable';
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url('@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2') format('woff2-variations');
+	unicode-range: U+0, U+D, U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+1D5-1D8, U+1DB-1DC, U+1DE-1DF, U+1FA-1FB, U+22A-22D, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-30A, U+323, U+327, U+329, U+1E08-1E09, U+1E2E-1E2F, U+1E4C-1E4F, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+/* Fallback con las métricas de Montserrat para que el texto no salte */
+@font-face {
+	font-family: 'Montserrat Fallback';
+	font-weight: 100 500;
+	src: local('Arial');
+	size-adjust: 111.9%;
+	ascent-override: 86.5%;
+	descent-override: 22.4%;
+	line-gap-override: 0%;
+}
+
+@font-face {
+	font-family: 'Montserrat Fallback';
+	font-weight: 600 900;
+	src: local('Arial Bold'), local('Arial-BoldMT');
+	size-adjust: 109.3%;
+	ascent-override: 88.6%;
+	descent-override: 23%;
+	line-gap-override: 0%;
+}
+
 :root {
 	/* color  */
 	--primary-0: #190230;
@@ -52,7 +83,7 @@
 	--text-title: 2rem;
 	--text-general: 1.6rem;
 	--text-button: 1.2rem;
-	--font-montserrat: 'Montserrat', sans-serif;
+	--font-montserrat: 'Montserrat Variable', 'Montserrat Fallback', sans-serif;
 	--max-width: 108rem;
 
 	/* ritmo de seccion */
@@ -222,23 +253,20 @@ body {
 	opacity: 0.25;
 	pointer-events: none;
 	z-index: 0;
-	mix-blend-mode: overlay;
 }
 
+/* Scanline estática: el color equivale al resultado del antiguo soft-light sobre el fondo */
 body::after {
 	content: '';
 	position: fixed;
-	inset: -100% 0 0 0;
+	inset: 0;
 	background-image: repeating-linear-gradient(
 		to bottom,
 		transparent 0,
 		transparent 6px,
-		color-mix(in srgb, var(--primary-100) 12%, transparent) 7px
+		rgb(75 8 111 / 0.024) 7px
 	);
-	opacity: 0.2;
 	pointer-events: none;
-	mix-blend-mode: soft-light;
-	animation: scanline 9s linear infinite;
 	z-index: 1;
 }
 
@@ -247,13 +275,16 @@ body::after {
 	opacity: 0.12;
 }
 
+/* Sobre blanco el soft-light no se veía */
 [data-theme='light'] body::after {
-	opacity: 0.08;
+	display: none;
 }
 
 .site-shell {
 	position: relative;
 	z-index: 2;
+	/* La onda escala al 102% y ensanchaba la página; clip no rompe sticky ni fixed */
+	overflow-x: clip;
 }
 
 .site-shell__content {
@@ -268,10 +299,14 @@ body::after {
 	top: 18rem;
 	height: 140px;
 	opacity: 0.9;
-	filter: blur(0.3px) drop-shadow(0 4px 12px color-mix(in srgb, var(--primary-60) 25%, transparent));
 	pointer-events: none;
 	z-index: 1;
 	animation: wave-float 15s ease-in-out infinite;
+}
+
+/* Fuera de pantalla no se anima */
+.site-wave.is-offscreen {
+	animation-play-state: paused;
 }
 
 .site-wave svg {
@@ -291,20 +326,10 @@ body::after {
 }
 
 
-@keyframes scanline {
-	0% {
-		transform: translateY(0);
-	}
-	100% {
-		transform: translateY(200px);
-	}
-}
-
 @media (prefers-reduced-motion: reduce) {
 	html {
 		scroll-behavior: auto;
 	}
-	body::after,
 	.site-wave {
 		animation: none;
 	}
@@ -333,12 +358,21 @@ p{
 	-webkit-text-fill-color: transparent;
 }
 
+/* Iconos en línea (antes iconify-icon). :where no pisa otras reglas de display */
+:where(.ico) {
+	display: inline-block;
+}
+
+:where(.ico) > svg {
+	display: block;
+}
+
 .max__width {
 	max-width: 117.8rem;
 }
 
-/* Scroll reveal */
-[data-reveal] {
+/* Scroll reveal: solo oculta si hay JS (la clase .js se pone antes de pintar) */
+.js [data-reveal] {
 	opacity: 0;
 	transform: translateY(24px);
 	transition:
@@ -347,23 +381,38 @@ p{
 	transition-delay: var(--reveal-delay, 0s);
 }
 
-[data-reveal='left'] {
+.js [data-reveal='left'] {
 	transform: translateX(-32px);
 }
 
-[data-reveal='right'] {
+.js [data-reveal='right'] {
 	transform: translateX(32px);
 }
 
-[data-reveal].is-revealed {
+/* En móvil la entrada lateral ensanchaba la página: entra en vertical */
+@media screen and (max-width: 768px) {
+	.js [data-reveal='left'],
+	.js [data-reveal='right'] {
+		transform: translateY(24px);
+	}
+}
+
+.js [data-reveal].is-revealed {
 	opacity: 1;
 	transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-	[data-reveal] {
+	.js [data-reveal] {
 		opacity: 1;
 		transform: none;
 		transition: none;
+	}
+}
+
+/* En móvil la cabecera fija tapaba el título al saltar a una sección */
+@media screen and (max-width: 768px) {
+	main section[id] {
+		scroll-margin-top: 4rem;
 	}
 }

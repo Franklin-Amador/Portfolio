@@ -1,13 +1,15 @@
 import { useState, useEffect, useRef } from 'react';
 import './ProjectCarousel.css';
 import { getTranslation } from '../../utils/translations';
+// Solo el tipo: las colecciones de iconos no llegan al cliente
+import type { IconData } from '../../utils/icons';
 
 interface Project {
 	imgSrc: string;
 	imgSrcSet?: string;
 	title: string;
 	titleEN?: string;
-	skills: string[];
+	skills: IconData[];
 	descriptionES: string;
 	descriptionEN: string;
 	demoURL: string;
@@ -16,21 +18,38 @@ interface Project {
 
 interface ProjectCarouselProps {
 	projects: Project[];
+	icons: { repo: IconData; demo: IconData };
+}
+
+const AUTOPLAY_MS = 5000;
+
+function Icon({ data, size }: { data: IconData; size: number }) {
+	return (
+		<span className="ico" aria-hidden="true">
+			<svg width={size} height={size} viewBox={data.viewBox}>
+				<use href={`#${data.symbolId}`} />
+			</svg>
+		</span>
+	);
 }
 
 const prefersReducedMotion = () =>
 	typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export default function ProjectCarousel({ projects }: ProjectCarouselProps) {
+export default function ProjectCarousel({ projects, icons }: ProjectCarouselProps) {
 	const [currentIndex, setCurrentIndex] = useState(0);
 	const [isAutoPlaying, setIsAutoPlaying] = useState(() => !prefersReducedMotion());
 	const [language, setLanguage] = useState<'es' | 'en'>('es');
 	const isHoveredRef = useRef(false);
 
+	const [inView, setInView] = useState(false);
+	const [pageVisible, setPageVisible] = useState(true);
+	// El autoplay solo corre con el carrusel en pantalla y la pestaña visible
+	const isRunning = isAutoPlaying && inView && pageVisible;
+
 	// Refs para manipulación imperativa (sin re-renders)
+	const containerRef = useRef<HTMLDivElement | null>(null);
 	const activeCardRef = useRef<HTMLDivElement | null>(null);
-	const progressBarRef = useRef<HTMLDivElement | null>(null);
-	const progressRafRef = useRef<number | null>(null);
 	const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
 	// Language detection
@@ -42,32 +61,21 @@ export default function ProjectCarousel({ projects }: ProjectCarouselProps) {
 		return () => document.removeEventListener('languageChanged', handler as EventListener);
 	}, []);
 
-	// Auto-play
+	// Visibilidad del carrusel y de la pestaña
 	useEffect(() => {
-		if (!isAutoPlaying) return;
-		const interval = setInterval(() => {
-			setCurrentIndex((p) => (p + 1) % projects.length);
-		}, 5000);
-		return () => clearInterval(interval);
-	}, [isAutoPlaying, projects.length]);
+		const onVisibility = () => setPageVisible(document.visibilityState === 'visible');
+		onVisibility();
+		document.addEventListener('visibilitychange', onVisibility);
 
-	// Progress bar — manipula el DOM directo, cero re-renders
-	useEffect(() => {
-		if (progressRafRef.current !== null) cancelAnimationFrame(progressRafRef.current);
-		const bar = progressBarRef.current;
-		if (!bar) return;
-		bar.style.width = '0%';
-		if (!isAutoPlaying) return;
+		const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
+		if (containerRef.current) observer.observe(containerRef.current);
 
-		const start = performance.now();
-		const tick = (now: number) => {
-			const p = Math.min(((now - start) / 5000) * 100, 100);
-			bar.style.width = `${p}%`;
-			if (p < 100) progressRafRef.current = requestAnimationFrame(tick);
+		return () => {
+			document.removeEventListener('visibilitychange', onVisibility);
+			observer.disconnect();
+			if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
 		};
-		progressRafRef.current = requestAnimationFrame(tick);
-		return () => { if (progressRafRef.current !== null) cancelAnimationFrame(progressRafRef.current); };
-	}, [currentIndex, isAutoPlaying]);
+	}, []);
 
 	// Tilt 3D — listener imperativo sobre el card activo, cero re-renders
 	useEffect(() => {
@@ -126,7 +134,7 @@ export default function ProjectCarousel({ projects }: ProjectCarouselProps) {
 	const t = (key: string) => getTranslation(key, language);
 
 	return (
-		<div className="carousel-container">
+		<div className="carousel-container" ref={containerRef}>
 			<div className="carousel-featured-label">
 				<span>{t('portfolio.featured')}</span>
 			</div>
@@ -190,19 +198,19 @@ export default function ProjectCarousel({ projects }: ProjectCarouselProps) {
 										<p className="carousel-card-description">{description}</p>
 										<div className="carousel-card-skills">
 											{project.skills.map((skill, i) => (
-												<iconify-icon key={i} icon={skill} width="30" height="30" />
+												<Icon key={i} data={skill} size={30} />
 											))}
 										</div>
 										<div className="carousel-card-buttons">
 											{project.repoURL && (
 												<a href={project.repoURL} target="_blank" rel="noopener noreferrer" className="carousel-btn-link" tabIndex={isActive ? 0 : -1}>
-													<iconify-icon icon="mdi:github" width="18" height="18" />
+													<Icon data={icons.repo} size={18} />
 													{t('buttons.repo')}
 												</a>
 											)}
 											{project.demoURL && (
 												<a href={project.demoURL} target="_blank" rel="noopener noreferrer" className="carousel-btn-link carousel-btn-demo" tabIndex={isActive ? 0 : -1}>
-													<iconify-icon icon="mdi:open-in-new" width="18" height="18" />
+													<Icon data={icons.demo} size={18} />
 													{t('buttons.viewDemo')}
 												</a>
 											)}
@@ -221,13 +229,18 @@ export default function ProjectCarousel({ projects }: ProjectCarouselProps) {
 				</button>
 			</div>
 
-			{/* Progress bar con ref directo — sin estado React */}
+			{/* La animación CSS marca el ritmo del autoplay: al terminar, avanza */}
 			<div className="carousel-progress-wrap">
 				<span className="carousel-slide-counter">
 					{String(currentIndex + 1).padStart(2, '0')}
 				</span>
 				<div className="carousel-progress">
-					<div className="carousel-progress-fill" ref={progressBarRef} />
+					<div
+						key={`${currentIndex}-${isRunning}`}
+						className={`carousel-progress-fill${isRunning ? ' running' : ''}`}
+						style={{ animationDuration: `${AUTOPLAY_MS}ms` }}
+						onAnimationEnd={() => setCurrentIndex((p) => (p + 1) % projects.length)}
+					/>
 				</div>
 				<span className="carousel-slide-counter">
 					{String(projects.length).padStart(2, '0')}

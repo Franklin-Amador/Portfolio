@@ -4,6 +4,7 @@ import Title from './atoms/Title.astro';
 import { getPortafolioData} from "../components/data/portfolioData.js"
 import Card from './card-portfolio/CardPortfolio.astro';
 import ProjectCarousel from './ProjectCarousel/ProjectCarousel';
+import { getIcon } from '../utils/icons';
 
 // Separar los proyectos marcados como destacados (`featured`) del resto.
 // El carrusel es React, así que las imágenes se resuelven aquí a strings (src/srcset).
@@ -14,7 +15,13 @@ const featuredProjects = await Promise.all(
 			widths: [480, 760, 1100],
 			format: 'webp',
 		});
-		return { ...project, imgSrc: img.src, imgSrcSet: img.srcSet.attribute };
+		return {
+			...project,
+			imgSrc: img.src,
+			imgSrcSet: img.srcSet.attribute,
+			// Los iconos viajan ya resueltos: el cliente no carga colecciones
+			skills: project.skills.map((skill) => getIcon(skill)),
+		};
 	})
 );
 const otherProjects = getPortafolioData.filter((project) => !project.featured);
@@ -28,7 +35,11 @@ const otherProjects = getPortafolioData.filter((project) => !project.featured);
 		<Title contenido="Proyectos" i18nKey="portfolio.title" />
 		
 		<!-- Carrusel de proyectos destacados -->
-		<ProjectCarousel projects={featuredProjects} client:load />
+		<ProjectCarousel
+			projects={featuredProjects}
+			icons={{ repo: getIcon('mdi:github'), demo: getIcon('mdi:open-in-new') }}
+			client:visible={{ rootMargin: '600px' }}
+		/>
 		
 		<!-- Grid de otros proyectos -->
 		{otherProjects.length > 0 && (

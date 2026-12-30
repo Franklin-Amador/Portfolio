@@ -6,9 +6,16 @@ interface Props {
 	color: string;
 }
 const { name, src, color } = Astro.props;
+
+// Versión rasterizada del SVG (scripts/generate-skill-icons.mjs), servida desde /_astro con hash
+const rasters = import.meta.glob<{ default: ImageMetadata }>('../../../../assets/skills/*.webp', {
+	eager: true,
+});
+const file = src.split('/').pop().replace('.svg', '.webp');
+const mask = rasters[`../../../../assets/skills/${file}`].default.src;
 ---
 
 <div class={terminalIcon.base} style=`--icon-color: ${color};`>
-	<div class={terminalIcon.icon} style=`--svg: url(${src})`></div>
+	<div class={terminalIcon.icon} style=`--svg: url(${mask})` data-skill-icon={mask}></div>
 	<span class={terminalIcon.name}>{name}</span>
 </div>

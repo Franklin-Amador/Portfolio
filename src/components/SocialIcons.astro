@@ -1,4 +1,5 @@
 ---
+import Icon from './atoms/Icon.astro';
 const {width, height} = Astro.props;
 const socialLinks = [
 	{
@@ -27,12 +28,13 @@ const socialLinks = [
         socialLinks.map((data) => (
             <a
                 href={data.href}
+                aria-label={data.title}
                 target="_blank"
                 rel="nofollow noreferrer noopener"
             >
-                <iconify-icon
-					class=`skill__icon ${data.title}`
-                    icon={data.icon}
+                <Icon
+					class={`skill__icon ${data.title}`}
+                    name={data.icon}
                     width={width}
                     height={height}
                 />
@@ -52,23 +54,28 @@ const socialLinks = [
 }
 .skill__icon{
 	color: var(--primary-90);
+	transition: color var(--dur-fast) ease;
 }
 
 	:global([data-theme="light"]) .skill__icon{
 	color: var(--primary-70);
 }
 
-	.GitHub:hover{
+	.GitHub:hover,
+	a:focus-visible .GitHub{
 		color: #ffffff;
 	}
-	.Instagram:hover{
+	.Instagram:hover,
+	a:focus-visible .Instagram{
 	color: #E1306C;
 	}
-	.Twitter:hover{
+	.Twitter:hover,
+	a:focus-visible .Twitter{
 	color: #0aa5f6;
 	}
 
-	:global([data-theme="light"]) .icons__container a:hover .GitHub{
+	:global([data-theme="light"]) .icons__container a:hover .GitHub,
+	:global([data-theme="light"]) .icons__container a:focus-visible .GitHub{
 	color: #000000 !important;
 }
 

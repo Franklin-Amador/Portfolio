@@ -1,5 +1,6 @@
 ---
 import Logo from '../Logo.astro';
+import Icon from '../atoms/Icon.astro';
 import './Footer.css';
 ---
 
@@ -13,11 +14,11 @@ import './Footer.css';
 			<li>
 				<a class="footer__link" href="mailto:joelamador55@gmail.com"
 					><span
-						><iconify-icon
+						><Icon
 							class="footer__icon"
-							icon="fluent:mail-28-regular"
+							name="fluent:mail-28-regular"
 							width="27"
-							height="27"></iconify-icon></span
+							height="27" /></span
 					>joelamador55@gmail.com</a>
 			</li>
 			<li>
@@ -26,11 +27,11 @@ import './Footer.css';
                 target="_blank"
                 rel="nofollow noreferrer noopener"
 					><span
-						><iconify-icon
+						><Icon
 							class="footer__icon"
-							icon="mdi:github"
+							name="mdi:github"
 							width="27"
-							height="27"></iconify-icon></span
+							height="27" /></span
 					>@Franklin-Amador</a>
 			</li>
 		</ul>

@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css"
+import montserratLatin from '@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2?url';
 import ThemeToggle from '../components/ThemeToggle/ThemeToggle.astro';
 import LanguageToggle from '../components/LanguageToggle/LanguageToggle.astro';
 import Footer from '../components/Footer/Footer.astro';
@@ -52,14 +53,16 @@ const socialImage = Astro.site ? new URL(image, Astro.site).href : image;
 		<meta name="twitter:creator" content="@LordFrank37" />
 		
 		<meta http-equiv="Content-Type" content="text/html;charset=UTF-8" />
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<link
-			href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap"
-			rel="stylesheet"
-		/>
-		<script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+		<link rel="preload" href={montserratLatin} as="font" type="font/woff2" crossorigin />
 		<script is:inline>
+			// .js activa las animaciones de entrada; si el script de reveal falla, se retira
+			document.documentElement.classList.add('js');
+			window.addEventListener('load', function () {
+				if (!document.documentElement.hasAttribute('data-reveal-ready')) {
+					document.documentElement.classList.remove('js');
+				}
+			});
+
 			// Apply theme before rendering to prevent flash
 			(function() {
 				const savedTheme = localStorage.getItem('theme');
@@ -117,6 +120,14 @@ const socialImage = Astro.site ? new URL(image, Astro.site).href : image;
 		<Footer />
 		<script>
 			import '../scripts/reveal.ts';
+
+			// La onda solo se anima mientras está en pantalla
+			const wave = document.querySelector('.site-wave');
+			if (wave) {
+				new IntersectionObserver(([entry]) => {
+					wave.classList.toggle('is-offscreen', !entry.isIntersecting);
+				}).observe(wave);
+			}
 		</script>
 	</body>
 
